@@ -134,13 +134,6 @@ export default function Landing() {
       {/* Features */}
       <section id="features" className="bg-white py-24 px-4 relative z-20">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-20">
-            <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight mb-6">Found money, automatically.</h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-              We connect to your payroll and accounting systems to uncover every dollar you're owed by state and federal governments.
-            </p>
-          </div>
-
           <div className="grid md:grid-cols-3 gap-10">
             {[
               {
