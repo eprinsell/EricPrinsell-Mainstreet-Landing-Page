@@ -16,23 +16,29 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * Accepts visitor lead form data and stores it
+ * Accepts visitor R&D assessment lead form data and stores it
  * @summary Submit a lead form
  */
 
 export const SubmitLeadBody = zod.object({
-  firstName: zod.string().min(1),
-  lastName: zod.string().min(1),
+  companyName: zod.string().min(1),
   email: zod.string().email(),
-  company: zod.string().min(1),
-  jobTitle: zod.string().optional(),
   phone: zod.string().optional(),
-  employeeCount: zod
-    .enum(["1-10", "11-50", "51-200", "201-1000", "1000+"])
+  industry: zod
+    .enum([
+      "Software/Technology",
+      "Manufacturing",
+      "Life Sciences/Biotechnology",
+      "Engineering/Construction",
+      "Food & Beverage",
+      "Energy/Renewables",
+      "Aerospace/Defense",
+      "Other",
+    ])
     .optional(),
-  annualRevenue: zod
-    .enum(["Under $1M", "$1M-$5M", "$5M-$25M", "$25M-$100M", "$100M+"])
-    .optional(),
-  biggestChallenge: zod.string().optional(),
-  howDidYouHear: zod.string().optional(),
+  industryOther: zod.string().optional(),
+  developingNewProduct: zod.enum(["Yes", "No", "Unsure"]).optional(),
+  hasUsTechnicalWorkers: zod.enum(["Yes", "No", "Maybe"]).optional(),
+  technicalUncertainty: zod.enum(["Yes", "No", "Maybe"]).optional(),
+  isProfitableOrEarlyStage: zod.enum(["Yes", "No", "Not Sure"]).optional(),
 });

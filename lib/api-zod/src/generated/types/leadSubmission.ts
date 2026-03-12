@@ -5,21 +5,21 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { LeadSubmissionAnnualRevenue } from "./leadSubmissionAnnualRevenue";
-import type { LeadSubmissionEmployeeCount } from "./leadSubmissionEmployeeCount";
+import type { LeadSubmissionDevelopingNewProduct } from "./leadSubmissionDevelopingNewProduct";
+import type { LeadSubmissionHasUsTechnicalWorkers } from "./leadSubmissionHasUsTechnicalWorkers";
+import type { LeadSubmissionIndustry } from "./leadSubmissionIndustry";
+import type { LeadSubmissionIsProfitableOrEarlyStage } from "./leadSubmissionIsProfitableOrEarlyStage";
+import type { LeadSubmissionTechnicalUncertainty } from "./leadSubmissionTechnicalUncertainty";
 
 export interface LeadSubmission {
   /** @minLength 1 */
-  firstName: string;
-  /** @minLength 1 */
-  lastName: string;
+  companyName: string;
   email: string;
-  /** @minLength 1 */
-  company: string;
-  jobTitle?: string;
   phone?: string;
-  employeeCount?: LeadSubmissionEmployeeCount;
-  annualRevenue?: LeadSubmissionAnnualRevenue;
-  biggestChallenge?: string;
-  howDidYouHear?: string;
+  industry?: LeadSubmissionIndustry;
+  industryOther?: string;
+  developingNewProduct?: LeadSubmissionDevelopingNewProduct;
+  hasUsTechnicalWorkers?: LeadSubmissionHasUsTechnicalWorkers;
+  technicalUncertainty?: LeadSubmissionTechnicalUncertainty;
+  isProfitableOrEarlyStage?: LeadSubmissionIsProfitableOrEarlyStage;
 }

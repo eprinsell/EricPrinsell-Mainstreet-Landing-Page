@@ -9,42 +9,67 @@ export interface HealthStatus {
   status: string;
 }
 
-export type LeadSubmissionEmployeeCount =
-  (typeof LeadSubmissionEmployeeCount)[keyof typeof LeadSubmissionEmployeeCount];
+export type LeadSubmissionIndustry =
+  (typeof LeadSubmissionIndustry)[keyof typeof LeadSubmissionIndustry];
 
-export const LeadSubmissionEmployeeCount = {
-  "1-10": "1-10",
-  "11-50": "11-50",
-  "51-200": "51-200",
-  "201-1000": "201-1000",
-  "1000+": "1000+",
+export const LeadSubmissionIndustry = {
+  "Software/Technology": "Software/Technology",
+  Manufacturing: "Manufacturing",
+  "Life_Sciences/Biotechnology": "Life Sciences/Biotechnology",
+  "Engineering/Construction": "Engineering/Construction",
+  "Food_&_Beverage": "Food & Beverage",
+  "Energy/Renewables": "Energy/Renewables",
+  "Aerospace/Defense": "Aerospace/Defense",
+  Other: "Other",
 } as const;
 
-export type LeadSubmissionAnnualRevenue =
-  (typeof LeadSubmissionAnnualRevenue)[keyof typeof LeadSubmissionAnnualRevenue];
+export type LeadSubmissionDevelopingNewProduct =
+  (typeof LeadSubmissionDevelopingNewProduct)[keyof typeof LeadSubmissionDevelopingNewProduct];
 
-export const LeadSubmissionAnnualRevenue = {
-  Under_$1M: "Under $1M",
-  "$1M-$5M": "$1M-$5M",
-  "$5M-$25M": "$5M-$25M",
-  "$25M-$100M": "$25M-$100M",
-  "$100M+": "$100M+",
+export const LeadSubmissionDevelopingNewProduct = {
+  Yes: "Yes",
+  No: "No",
+  Unsure: "Unsure",
+} as const;
+
+export type LeadSubmissionHasUsTechnicalWorkers =
+  (typeof LeadSubmissionHasUsTechnicalWorkers)[keyof typeof LeadSubmissionHasUsTechnicalWorkers];
+
+export const LeadSubmissionHasUsTechnicalWorkers = {
+  Yes: "Yes",
+  No: "No",
+  Maybe: "Maybe",
+} as const;
+
+export type LeadSubmissionTechnicalUncertainty =
+  (typeof LeadSubmissionTechnicalUncertainty)[keyof typeof LeadSubmissionTechnicalUncertainty];
+
+export const LeadSubmissionTechnicalUncertainty = {
+  Yes: "Yes",
+  No: "No",
+  Maybe: "Maybe",
+} as const;
+
+export type LeadSubmissionIsProfitableOrEarlyStage =
+  (typeof LeadSubmissionIsProfitableOrEarlyStage)[keyof typeof LeadSubmissionIsProfitableOrEarlyStage];
+
+export const LeadSubmissionIsProfitableOrEarlyStage = {
+  Yes: "Yes",
+  No: "No",
+  Not_Sure: "Not Sure",
 } as const;
 
 export interface LeadSubmission {
   /** @minLength 1 */
-  firstName: string;
-  /** @minLength 1 */
-  lastName: string;
+  companyName: string;
   email: string;
-  /** @minLength 1 */
-  company: string;
-  jobTitle?: string;
   phone?: string;
-  employeeCount?: LeadSubmissionEmployeeCount;
-  annualRevenue?: LeadSubmissionAnnualRevenue;
-  biggestChallenge?: string;
-  howDidYouHear?: string;
+  industry?: LeadSubmissionIndustry;
+  industryOther?: string;
+  developingNewProduct?: LeadSubmissionDevelopingNewProduct;
+  hasUsTechnicalWorkers?: LeadSubmissionHasUsTechnicalWorkers;
+  technicalUncertainty?: LeadSubmissionTechnicalUncertainty;
+  isProfitableOrEarlyStage?: LeadSubmissionIsProfitableOrEarlyStage;
 }
 
 export interface LeadResponse {

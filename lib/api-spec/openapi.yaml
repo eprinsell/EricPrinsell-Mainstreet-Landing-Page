@@ -30,7 +30,7 @@ paths:
       operationId: submitLead
       tags: [leads]
       summary: Submit a lead form
-      description: Accepts visitor lead form data and stores it
+      description: Accepts visitor R&D assessment lead form data and stores it
       requestBody:
         required: true
         content:
@@ -62,37 +62,42 @@ components:
     LeadSubmission:
       type: object
       properties:
-        firstName:
-          type: string
-          minLength: 1
-        lastName:
+        companyName:
           type: string
           minLength: 1
         email:
           type: string
           format: email
-        company:
-          type: string
-          minLength: 1
-        jobTitle:
-          type: string
         phone:
           type: string
-        employeeCount:
+        industry:
           type: string
-          enum: ["1-10", "11-50", "51-200", "201-1000", "1000+"]
-        annualRevenue:
+          enum:
+            - "Software/Technology"
+            - "Manufacturing"
+            - "Life Sciences/Biotechnology"
+            - "Engineering/Construction"
+            - "Food & Beverage"
+            - "Energy/Renewables"
+            - "Aerospace/Defense"
+            - "Other"
+        industryOther:
           type: string
-          enum: ["Under $1M", "$1M-$5M", "$5M-$25M", "$25M-$100M", "$100M+"]
-        biggestChallenge:
+        developingNewProduct:
           type: string
-        howDidYouHear:
+          enum: ["Yes", "No", "Unsure"]
+        hasUsTechnicalWorkers:
           type: string
+          enum: ["Yes", "No", "Maybe"]
+        technicalUncertainty:
+          type: string
+          enum: ["Yes", "No", "Maybe"]
+        isProfitableOrEarlyStage:
+          type: string
+          enum: ["Yes", "No", "Not Sure"]
       required:
-        - firstName
-        - lastName
+        - companyName
         - email
-        - company
     LeadResponse:
       type: object
       properties:

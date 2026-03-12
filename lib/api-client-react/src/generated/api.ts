@@ -109,7 +109,7 @@ export function useHealthCheck<
 }
 
 /**
- * Accepts visitor lead form data and stores it
+ * Accepts visitor R&D assessment lead form data and stores it
  * @summary Submit a lead form
  */
 export const getSubmitLeadUrl = () => {
