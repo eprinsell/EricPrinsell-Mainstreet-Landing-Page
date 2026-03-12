@@ -13,7 +13,6 @@ export default function Landing() {
       {/* Navigation */}
       <header className="fixed top-0 w-full z-50 glass-panel">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-28 flex items-center justify-between">
-          {/* Logo image */}
           <img
             src={mainstreetLogo}
             alt="MainStreet"
@@ -21,12 +20,12 @@ export default function Landing() {
           />
 
           <nav className="hidden md:flex items-center gap-8">
-            <a href="#solutions" className="text-sm font-medium text-white/80 hover:text-white transition-colors">Solutions</a>
-            <a href="#how-it-works" className="text-sm font-medium text-white/80 hover:text-white transition-colors">How it Works</a>
-            <a href="#resources" className="text-sm font-medium text-white/80 hover:text-white transition-colors">Resources</a>
+            <a href="#solutions" className="text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">Solutions</a>
+            <a href="#how-it-works" className="text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">How it Works</a>
+            <a href="#resources" className="text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">Resources</a>
             <button
               onClick={() => setIsModalOpen(true)}
-              className="text-sm font-semibold bg-white text-background px-5 py-2.5 rounded-full hover:bg-gray-100 transition-colors shadow-sm"
+              className="text-sm font-semibold bg-foreground text-background px-5 py-2.5 rounded-full hover:opacity-80 transition-colors shadow-sm"
             >
               Log In
             </button>
@@ -40,7 +39,7 @@ export default function Landing() {
 
           <button
             onClick={() => setIsModalOpen(true)}
-            className="md:hidden text-white/80 hover:text-white p-2 text-sm font-bold brand-gradient px-4 py-2 rounded-full"
+            className="md:hidden text-sm font-bold brand-gradient text-white px-4 py-2 rounded-full"
           >
             Get Started
           </button>
@@ -49,9 +48,9 @@ export default function Landing() {
 
       {/* Hero Section */}
       <section className="relative pt-40 pb-32 md:pt-48 md:pb-48 px-4 flex flex-col items-center justify-center text-center overflow-hidden">
-        {/* Gradient glow blob — matches brand colors */}
+        {/* Gradient glow blob */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[900px] h-[400px] rounded-full blur-[130px] pointer-events-none"
-          style={{ background: "radial-gradient(ellipse, rgba(61,184,122,0.12) 0%, rgba(37,99,235,0.08) 60%, transparent 100%)" }}
+          style={{ background: "radial-gradient(ellipse, rgba(61,184,122,0.18) 0%, rgba(37,99,235,0.10) 60%, transparent 100%)" }}
         />
 
         <div className="relative z-10 max-w-5xl mx-auto flex flex-col items-center">
@@ -59,9 +58,9 @@ export default function Landing() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight text-white mb-8 leading-[1.05]"
+            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight text-foreground mb-8 leading-[1.05]"
           >
-            Capture The R&D Tax Credits <br className="hidden md:block" />
+            Secure The R&D Tax Credits <br className="hidden md:block" />
             <span className="brand-gradient-text text-glow">You're Owed</span>
           </motion.h1>
 
@@ -69,7 +68,7 @@ export default function Landing() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-lg md:text-xl text-white/70 max-w-3xl mx-auto mb-10 leading-relaxed font-medium"
+            className="text-lg md:text-xl text-foreground/65 max-w-3xl mx-auto mb-10 leading-relaxed font-medium"
           >
             MainStreet helps businesses of all sizes identify and monetize the federal R&D Tax Credit.
           </motion.p>
@@ -82,18 +81,18 @@ export default function Landing() {
           >
             <button
               onClick={() => setIsModalOpen(true)}
-              className="w-full sm:w-auto text-lg font-bold brand-gradient text-white px-10 py-5 rounded-2xl hover:opacity-90 transition-all duration-300 shadow-[0_0_30px_rgba(61,184,122,0.3)] hover:shadow-[0_0_50px_rgba(61,184,122,0.5)] hover:-translate-y-1 flex items-center justify-center gap-3 group"
+              className="w-full sm:w-auto text-lg font-bold brand-gradient text-white px-10 py-5 rounded-2xl hover:opacity-90 transition-all duration-300 shadow-[0_0_30px_rgba(61,184,122,0.25)] hover:shadow-[0_0_50px_rgba(61,184,122,0.45)] hover:-translate-y-1 flex items-center justify-center gap-3 group"
             >
               See How Much You Could Save
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </button>
-            <p className="mt-5 text-sm text-white/50 font-medium">
+            <p className="mt-5 text-sm text-foreground/45 font-medium">
               Join 3,000+ companies already saving with MainStreet
             </p>
           </motion.div>
         </div>
 
-        {/* Wavy divider */}
+        {/* Wavy divider into white sections */}
         <div className="absolute bottom-0 left-0 w-full overflow-hidden leading-none z-20">
           <svg className="relative block w-full h-[60px] md:h-[120px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
             <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" fill="#ffffff"></path>
@@ -152,8 +151,8 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="bg-background py-32 px-4 border-t border-white/5 relative overflow-hidden">
+      {/* CTA Section — explicitly dark */}
+      <section className="bg-[#0A0D1A] py-32 px-4 border-t border-white/5 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full blur-[150px] pointer-events-none"
           style={{ background: "radial-gradient(ellipse, rgba(61,184,122,0.06) 0%, rgba(37,99,235,0.04) 60%, transparent 100%)" }}
         />
@@ -172,8 +171,8 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-background text-white/50 py-16 px-4 border-t border-white/10">
+      {/* Footer — explicitly dark */}
+      <footer className="bg-[#0A0D1A] text-white/50 py-16 px-4 border-t border-white/10">
         <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-10 mb-16">
           <div className="col-span-2 md:col-span-1">
             <img src={mainstreetLogo} alt="MainStreet" className="h-8 w-auto rounded mb-6" />
@@ -185,7 +184,6 @@ export default function Landing() {
             <h4 className="text-white font-semibold mb-4">Product</h4>
             <ul className="space-y-3 text-sm">
               <li><a href="#" className="hover:text-primary transition-colors">R&D Tax Credits</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Hiring Incentives</a></li>
               <li><a href="#" className="hover:text-primary transition-colors">Pricing</a></li>
               <li><a href="#" className="hover:text-primary transition-colors">Security</a></li>
             </ul>
