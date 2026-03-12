@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db, leadsTable } from "@workspace/db";
 import { SubmitLeadBody } from "@workspace/api-zod";
-import { sendLeadNotificationEmail } from "../lib/gmail.js";
+import { sendLeadNotificationEmail, sendProspectConfirmationEmail } from "../lib/gmail.js";
 
 const router: IRouter = Router();
 
@@ -30,8 +30,7 @@ router.post("/leads", async (req, res) => {
       })
       .returning({ id: leadsTable.id });
 
-    // Send notification email — non-blocking, don't fail the request if email fails
-    sendLeadNotificationEmail({
+    const leadPayload = {
       companyName: data.companyName,
       email: data.email,
       phone: data.phone,
@@ -41,8 +40,14 @@ router.post("/leads", async (req, res) => {
       hasUsTechnicalWorkers: data.hasUsTechnicalWorkers,
       technicalUncertainty: data.technicalUncertainty,
       isProfitableOrEarlyStage: data.isProfitableOrEarlyStage,
-    }).catch((err) => {
-      console.error("Failed to send lead notification email:", err);
+    };
+
+    // Send both emails non-blocking — don't fail the request if email fails
+    Promise.all([
+      sendLeadNotificationEmail(leadPayload),
+      sendProspectConfirmationEmail(leadPayload),
+    ]).catch((err) => {
+      console.error("Failed to send lead emails:", err);
     });
 
     res.status(201).json({

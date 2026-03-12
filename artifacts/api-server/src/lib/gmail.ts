@@ -53,7 +53,24 @@ export async function getUncachableGmailClient() {
   return google.gmail({ version: "v1", auth: oauth2Client });
 }
 
-export async function sendLeadNotificationEmail(lead: {
+function buildEmailRaw(to: string, subject: string, body: string) {
+  const message = [
+    `To: ${to}`,
+    `Subject: ${subject}`,
+    `MIME-Version: 1.0`,
+    `Content-Type: text/plain; charset=utf-8`,
+    ``,
+    body,
+  ].join("\n");
+
+  return Buffer.from(message)
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+interface LeadData {
   companyName: string;
   email: string;
   phone?: string | null;
@@ -63,55 +80,114 @@ export async function sendLeadNotificationEmail(lead: {
   hasUsTechnicalWorkers?: string | null;
   technicalUncertainty?: string | null;
   isProfitableOrEarlyStage?: string | null;
-}) {
-  const NOTIFY_EMAIL = "eric.prinsell@bench.co";
+}
+
+const CALENDAR_LINK = "https://calendar.app.google/Xa6UQKg7G6wQR2Wr9";
+const CONTACT_EMAIL = "eric.prinsell@bench.co";
+
+export async function sendLeadNotificationEmail(lead: LeadData) {
+  const answerSummary = `
+Company Name: ${lead.companyName}
+Email: ${lead.email}
+Phone: ${lead.phone || "Not provided"}
+Industry: ${lead.industry || "Not provided"}${lead.industryOther ? ` — ${lead.industryOther}` : ""}
+
+R&D Eligibility Answers
+------------------------
+Developing new/improved product or process?  →  ${lead.developingNewProduct || "Not answered"}
+U.S.-based employees/contractors doing technical work?  →  ${lead.hasUsTechnicalWorkers || "Not answered"}
+Technical uncertainty encountered?  →  ${lead.technicalUncertainty || "Not answered"}
+Profitable or within first 5 years / under $5M revenue?  →  ${lead.isProfitableOrEarlyStage || "Not answered"}
+  `.trim();
 
   const body = `
 New R&D Tax Credit Lead Submission
 ====================================
 
-Company Name: ${lead.companyName}
-Email: ${lead.email}
-Phone: ${lead.phone || "Not provided"}
-Industry: ${lead.industry || "Not provided"}${lead.industryOther ? ` (${lead.industryOther})` : ""}
-
-R&D Eligibility Answers
-------------------------
-Developing new/improved product or process?
-  → ${lead.developingNewProduct || "Not answered"}
-
-U.S.-based employees/contractors doing technical work?
-  → ${lead.hasUsTechnicalWorkers || "Not answered"}
-
-Technical uncertainty encountered during development?
-  → ${lead.technicalUncertainty || "Not answered"}
-
-Business profitable, or within first 5 years / under $5M revenue?
-  → ${lead.isProfitableOrEarlyStage || "Not answered"}
+${answerSummary}
 
 ====================================
 Submitted via MainStreet Landing Page
   `.trim();
 
-  const subject = `New R&D Lead: ${lead.companyName} <${lead.email}>`;
-
-  const message = [
-    `To: ${NOTIFY_EMAIL}`,
-    `Subject: ${subject}`,
-    `Content-Type: text/plain; charset=utf-8`,
-    ``,
-    body,
-  ].join("\n");
-
-  const encoded = Buffer.from(message)
-    .toString("base64")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-
   const gmail = await getUncachableGmailClient();
+
   await gmail.users.messages.send({
     userId: "me",
-    requestBody: { raw: encoded },
+    requestBody: {
+      raw: buildEmailRaw(
+        CONTACT_EMAIL,
+        `New R&D Lead: ${lead.companyName} <${lead.email}>`,
+        body
+      ),
+    },
+  });
+}
+
+export async function sendProspectConfirmationEmail(lead: LeadData) {
+  const answerSummary = `
+YOUR ELIGIBILITY SURVEY RESPONSES
+====================================
+
+Company:   ${lead.companyName}
+Industry:  ${lead.industry || "Not provided"}${lead.industryOther ? ` — ${lead.industryOther}` : ""}
+
+1. Developing a new or improved product/process?
+   → ${lead.developingNewProduct || "Not answered"}
+
+2. U.S.-based employees or contractors doing technical work?
+   → ${lead.hasUsTechnicalWorkers || "Not answered"}
+
+3. Encountered technical uncertainty during development?
+   → ${lead.technicalUncertainty || "Not answered"}
+
+4. Business profitable, or in first 5 years with under $5M revenue?
+   → ${lead.isProfitableOrEarlyStage || "Not answered"}
+  `.trim();
+
+  const body = `
+Hi ${lead.companyName} team,
+
+Thank you for completing your R&D Tax Credit Eligibility Survey with MainStreet!
+
+Based on your responses, you may qualify for significant R&D tax credits. Here's a copy of what you submitted:
+
+${answerSummary}
+
+WHAT HAPPENS NEXT?
+====================================
+Schedule a free 15-20 minute Discovery Call with our R&D tax credit specialist to:
+  • Finalize your eligible Qualified R&D Expenditures
+  • Review a few key supporting documents
+  • Receive your final Tax Credits Estimate
+
+Book your Discovery Call here:
+${CALENDAR_LINK}
+
+You can also upload supporting documents (tax returns, payroll reports, employee roster) at the link provided after booking.
+
+Questions? Reach me directly:
+Eric Prinsell
+${CONTACT_EMAIL}
+
+Looking forward to helping you claim every dollar you deserve.
+
+Best,
+Eric Prinsell
+MainStreet R&D Tax Credit Specialist
+${CONTACT_EMAIL}
+  `.trim();
+
+  const gmail = await getUncachableGmailClient();
+
+  await gmail.users.messages.send({
+    userId: "me",
+    requestBody: {
+      raw: buildEmailRaw(
+        lead.email,
+        `Your R&D Tax Credit Eligibility Summary — MainStreet`,
+        body
+      ),
+    },
   });
 }

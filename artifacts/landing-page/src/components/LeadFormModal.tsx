@@ -1,9 +1,19 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { X, CheckCircle, Loader2, ArrowRight, ArrowLeft } from "lucide-react";
+import {
+  X,
+  CheckCircle,
+  Loader2,
+  ArrowRight,
+  ArrowLeft,
+  Calendar,
+  Upload,
+  FileText,
+  Check,
+} from "lucide-react";
 import { useSubmitLead } from "@workspace/api-client-react";
 
 const INDUSTRIES = [
@@ -37,6 +47,7 @@ interface LeadFormModalProps {
 }
 
 const TOTAL_STEPS = 4;
+const CALENDAR_LINK = "https://calendar.app.google/Xa6UQKg7G6wQR2Wr9";
 
 const stepVariants = {
   enter: (dir: number) => ({ opacity: 0, x: dir > 0 ? 40 : -40 }),
@@ -59,12 +70,140 @@ function ChoiceButton({
       onClick={onClick}
       className={`w-full text-left px-5 py-3.5 rounded-xl border-2 font-medium text-sm transition-all duration-150 ${
         selected
-          ? "border-[#22c55e] bg-[#22c55e]/10 text-[#16a34a]"
+          ? "border-[#3DB87A] bg-[#3DB87A]/10 text-[#2a8f5a]"
           : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50"
       }`}
     >
       {label}
     </button>
+  );
+}
+
+interface UploadedFile {
+  name: string;
+  size: number;
+  objectPath?: string;
+  status: "uploading" | "done" | "error";
+}
+
+function DocumentUploader() {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<UploadedFile[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handleFiles = async (selected: FileList | null) => {
+    if (!selected || selected.length === 0) return;
+
+    const newFiles: UploadedFile[] = Array.from(selected).map((f) => ({
+      name: f.name,
+      size: f.size,
+      status: "uploading" as const,
+    }));
+
+    setFiles((prev) => [...prev, ...newFiles]);
+    setIsUploading(true);
+
+    const results = await Promise.allSettled(
+      Array.from(selected).map(async (file, idx) => {
+        const globalIdx = files.length + idx;
+        try {
+          // Step 1: request presigned URL
+          const res = await fetch("/api/storage/uploads/request-url", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: file.name,
+              size: file.size,
+              contentType: file.type || "application/octet-stream",
+            }),
+          });
+          if (!res.ok) throw new Error("Failed to get upload URL");
+          const { uploadURL, objectPath } = await res.json();
+
+          // Step 2: upload directly to GCS
+          const putRes = await fetch(uploadURL, {
+            method: "PUT",
+            headers: { "Content-Type": file.type || "application/octet-stream" },
+            body: file,
+          });
+          if (!putRes.ok) throw new Error("Upload failed");
+
+          setFiles((prev) =>
+            prev.map((f, i) =>
+              i === globalIdx ? { ...f, status: "done", objectPath } : f
+            )
+          );
+        } catch {
+          setFiles((prev) =>
+            prev.map((f, i) =>
+              i === globalIdx ? { ...f, status: "error" } : f
+            )
+          );
+        }
+      })
+    );
+
+    setIsUploading(false);
+  };
+
+  const formatSize = (bytes: number) => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  return (
+    <div className="w-full">
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        accept=".pdf,.csv,.xlsx,.xls,.doc,.docx,.txt"
+        className="hidden"
+        onChange={(e) => handleFiles(e.target.files)}
+      />
+
+      {/* Drop zone / button */}
+      <button
+        type="button"
+        onClick={() => fileInputRef.current?.click()}
+        disabled={isUploading}
+        className="w-full border-2 border-dashed border-[#3DB87A]/40 rounded-xl px-6 py-5 flex flex-col items-center gap-2 hover:border-[#3DB87A]/70 hover:bg-[#3DB87A]/5 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        <Upload className="w-7 h-7 text-[#3DB87A]" />
+        <span className="text-sm font-semibold text-gray-700">
+          {isUploading ? "Uploading…" : "Click to upload documents"}
+        </span>
+        <span className="text-xs text-gray-400">
+          Tax returns · Payroll reports · Employee roster · PDF, Excel, CSV, Word
+        </span>
+      </button>
+
+      {/* Uploaded file list */}
+      {files.length > 0 && (
+        <ul className="mt-3 space-y-2">
+          {files.map((f, i) => (
+            <li
+              key={i}
+              className="flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-lg border border-gray-100"
+            >
+              <FileText className="w-4 h-4 text-gray-400 shrink-0" />
+              <span className="text-xs text-gray-700 font-medium flex-1 truncate">{f.name}</span>
+              <span className="text-xs text-gray-400 shrink-0">{formatSize(f.size)}</span>
+              {f.status === "uploading" && (
+                <Loader2 className="w-4 h-4 text-[#3DB87A] animate-spin shrink-0" />
+              )}
+              {f.status === "done" && (
+                <Check className="w-4 h-4 text-[#3DB87A] shrink-0" />
+              )}
+              {f.status === "error" && (
+                <span className="text-xs text-red-500 shrink-0">Failed</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -135,11 +274,12 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
   };
 
   const inputClasses =
-    "w-full bg-white border border-gray-300 text-gray-900 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#22c55e]/40 focus:border-[#22c55e] transition-all duration-200 placeholder:text-gray-400";
+    "w-full bg-white border border-gray-300 text-gray-900 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#3DB87A]/40 focus:border-[#3DB87A] transition-all duration-200 placeholder:text-gray-400";
   const labelClasses = "block text-sm font-semibold text-gray-700 mb-2";
   const errorClasses = "text-xs text-red-500 mt-1";
 
-  const progressPct = step === 0 ? 0 : step === 5 ? 100 : (step / TOTAL_STEPS) * 100;
+  const progressPct =
+    step === 0 ? 0 : step === 5 ? 100 : (step / TOTAL_STEPS) * 100;
 
   return (
     <AnimatePresence>
@@ -150,7 +290,7 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="absolute inset-0 bg-[#0A0E1A]/70 backdrop-blur-sm"
+          className="absolute inset-0 bg-[#0A0D1A]/75 backdrop-blur-sm"
         />
 
         {/* Modal */}
@@ -165,7 +305,8 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
           {step > 0 && step < 5 && (
             <div className="h-1 bg-gray-100">
               <motion.div
-                className="h-full bg-[#22c55e]"
+                className="h-full"
+                style={{ background: "linear-gradient(90deg, #3DB87A, #2563EB)" }}
                 animate={{ width: `${progressPct}%` }}
                 transition={{ duration: 0.35 }}
               />
@@ -173,9 +314,12 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
           )}
 
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-6 h-6 rounded bg-[#22c55e] flex items-center justify-center">
+              <div
+                className="w-6 h-6 rounded flex items-center justify-center"
+                style={{ background: "linear-gradient(135deg, #3DB87A, #2563EB)" }}
+              >
                 <div className="w-2 h-2 bg-white rounded-sm" />
               </div>
               <span className="text-sm font-bold text-gray-900">
@@ -194,7 +338,7 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
             </button>
           </div>
 
-          {/* Body — animated step transitions */}
+          {/* Body */}
           <div className="overflow-y-auto flex-1">
             <form onSubmit={handleSubmit(onSubmit)}>
               <AnimatePresence mode="wait" custom={direction}>
@@ -211,7 +355,10 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
                     transition={{ duration: 0.22 }}
                     className="px-8 py-10 flex flex-col items-center text-center"
                   >
-                    <div className="w-16 h-16 rounded-2xl bg-[#22c55e]/10 flex items-center justify-center mb-6">
+                    <div
+                      className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6"
+                      style={{ background: "linear-gradient(135deg, #3DB87A22, #2563EB22)" }}
+                    >
                       <span className="text-3xl">💡</span>
                     </div>
                     <h2 className="text-2xl font-extrabold text-gray-900 mb-4 tracking-tight">
@@ -225,7 +372,8 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
                     <button
                       type="button"
                       onClick={() => goNext()}
-                      className="w-full bg-[#22c55e] text-white font-bold py-4 rounded-2xl hover:bg-[#16a34a] transition-colors flex items-center justify-center gap-2 text-base shadow-lg shadow-[#22c55e]/20"
+                      className="w-full text-white font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 text-base shadow-lg hover:opacity-90"
+                      style={{ background: "linear-gradient(135deg, #3DB87A, #2563EB)" }}
                     >
                       Get Started Here! <ArrowRight className="w-5 h-5" />
                     </button>
@@ -345,7 +493,6 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
                       <p className="text-sm text-gray-500">Help us understand your development activities.</p>
                     </div>
 
-                    {/* Q1 */}
                     <div>
                       <p className="text-sm font-semibold text-gray-800 mb-3 leading-snug">
                         Do you, or have you recently, engaged in activities intended to develop a new or improved product,
@@ -369,7 +516,6 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
                       />
                     </div>
 
-                    {/* Q2 */}
                     <div>
                       <p className="text-sm font-semibold text-gray-800 mb-3 leading-snug">
                         Do you have U.S.-based employees (W-2) or contractors (1099) performing hands-on technical work
@@ -412,7 +558,6 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
                       <p className="text-sm text-gray-500">Two final questions to complete your eligibility profile.</p>
                     </div>
 
-                    {/* Q3 */}
                     <div>
                       <p className="text-sm font-semibold text-gray-800 mb-3 leading-snug">
                         Has your team encountered technical uncertainty during this work — meaning you had to experiment,
@@ -436,7 +581,6 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
                       />
                     </div>
 
-                    {/* Q4 */}
                     <div>
                       <p className="text-sm font-semibold text-gray-800 mb-3 leading-snug">
                         Is your business currently profitable, or are you within your first 5 years with under $5M in
@@ -472,28 +616,58 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
                     animate="center"
                     exit="exit"
                     transition={{ duration: 0.22 }}
-                    className="px-8 py-12 flex flex-col items-center text-center"
+                    className="px-8 py-10 flex flex-col items-center text-center"
                   >
                     <motion.div
                       initial={{ scale: 0.7, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       transition={{ delay: 0.1, type: "spring", damping: 20 }}
-                      className="w-20 h-20 bg-[#22c55e]/10 rounded-full flex items-center justify-center mb-6"
+                      className="w-20 h-20 rounded-full flex items-center justify-center mb-5"
+                      style={{ background: "linear-gradient(135deg, #3DB87A22, #2563EB22)" }}
                     >
-                      <CheckCircle className="w-10 h-10 text-[#22c55e]" />
+                      <CheckCircle className="w-11 h-11" style={{ color: "#3DB87A" }} />
                     </motion.div>
-                    <h3 className="text-3xl font-extrabold text-gray-900 mb-3 tracking-tight">You're all set!</h3>
-                    <p className="text-gray-500 leading-relaxed max-w-sm mb-8">
-                      We've received your eligibility profile. A MainStreet R&D expert will review your answers
-                      and reach out within <span className="font-semibold text-gray-700">24 hours</span> with your
-                      free preliminary credit estimate.
+
+                    <h3 className="text-2xl font-extrabold text-gray-900 mb-3 tracking-tight leading-tight">
+                      🎉 Success! You're one step closer to claiming these lucrative Tax Credits for the work you and your team have already done!
+                    </h3>
+
+                    <p className="text-gray-500 text-sm leading-relaxed max-w-sm mb-1">
+                      A copy of your answers has been sent to your email.
                     </p>
+
+                    <div className="w-full bg-gradient-to-br from-[#3DB87A]/5 to-[#2563EB]/5 rounded-2xl border border-[#3DB87A]/20 px-5 py-4 mb-6 text-left mt-4">
+                      <p className="text-sm text-gray-700 font-medium leading-relaxed">
+                        <span className="font-bold text-gray-900">Schedule a brief 15-20 minute Discovery Call</span> to finalize your eligible Qualified R&D Expenditures + Upload a few key documents = Get your final Tax Credits Estimate for review.
+                      </p>
+                    </div>
+
+                    {/* CTA 1: Schedule Discovery Call */}
+                    <a
+                      href={CALENDAR_LINK}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full flex items-center justify-center gap-2.5 text-white font-bold py-4 rounded-2xl mb-3 hover:opacity-90 transition-all shadow-lg text-sm"
+                      style={{ background: "linear-gradient(135deg, #3DB87A, #2563EB)" }}
+                    >
+                      <Calendar className="w-5 h-5" />
+                      Schedule My 15-Min Discovery Call
+                    </a>
+
+                    {/* CTA 2: Document Upload */}
+                    <div className="w-full mb-4">
+                      <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-3 text-center">
+                        — or upload documents now —
+                      </p>
+                      <DocumentUploader />
+                    </div>
+
                     <button
                       type="button"
                       onClick={onClose}
-                      className="px-10 py-3.5 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800 transition-colors"
+                      className="text-sm text-gray-400 hover:text-gray-600 transition-colors underline underline-offset-2 mt-2"
                     >
-                      Close
+                      Close and explore the site
                     </button>
                   </motion.div>
                 )}
@@ -502,10 +676,14 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
 
               {/* Footer nav */}
               {step > 0 && step < 5 && (
-                <div className="px-8 py-5 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
+                <div className="px-8 py-5 border-t border-gray-100 flex items-center justify-between bg-gray-50/50 shrink-0">
                   <button
                     type="button"
-                    onClick={step === 1 ? () => { setDirection(-1); setStep(0); } : goPrev}
+                    onClick={
+                      step === 1
+                        ? () => { setDirection(-1); setStep(0); }
+                        : goPrev
+                    }
                     className="flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-800 transition-colors px-3 py-2"
                   >
                     <ArrowLeft className="w-4 h-4" /> Back
@@ -526,7 +704,8 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
                     <button
                       type="submit"
                       disabled={isPending}
-                      className="flex items-center gap-2 bg-[#22c55e] text-white text-sm font-bold px-8 py-3 rounded-xl hover:bg-[#16a34a] transition-colors shadow-lg shadow-[#22c55e]/20 disabled:opacity-70 disabled:cursor-not-allowed"
+                      className="flex items-center gap-2 text-white text-sm font-bold px-8 py-3 rounded-xl transition-all shadow-lg disabled:opacity-70 disabled:cursor-not-allowed hover:opacity-90"
+                      style={{ background: "linear-gradient(135deg, #3DB87A, #2563EB)" }}
                     >
                       {isPending ? (
                         <>

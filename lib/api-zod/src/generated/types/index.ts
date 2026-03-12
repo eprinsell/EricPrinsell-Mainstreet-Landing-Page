@@ -15,3 +15,5 @@ export * from "./leadSubmissionHasUsTechnicalWorkers";
 export * from "./leadSubmissionIndustry";
 export * from "./leadSubmissionIsProfitableOrEarlyStage";
 export * from "./leadSubmissionTechnicalUncertainty";
+export * from "./uploadUrlRequest";
+export * from "./uploadUrlResponse";

@@ -77,6 +77,17 @@ export interface LeadResponse {
   message: string;
 }
 
+export interface UploadUrlRequest {
+  name: string;
+  size: number;
+  contentType: string;
+}
+
+export interface UploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
+}
+
 export interface ErrorResponse {
   error: string;
 }

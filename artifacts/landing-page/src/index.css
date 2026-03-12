@@ -37,29 +37,30 @@
 }
 
 :root {
-  /* MainStreet Dark Navy Theme as Default */
-  --background: 226 44% 7%;      /* #0A0E1A */
-  --foreground: 0 0% 100%;       /* #FFFFFF */
-  
-  --card: 226 44% 10%;           /* Slightly lighter navy for cards in dark mode */
-  --card-foreground: 0 0% 100%;
-  --card-border: 226 30% 15%;
+  /* MainStreet Brand Theme — teal-green matching logo */
+  --background: 224 45% 7%;       /* #0A0D1A deep navy */
+  --foreground: 0 0% 100%;
 
-  --primary: 142 71% 45%;        /* #22C55E Lime/Emerald Green */
-  --primary-foreground: 143 82% 10%; /* Very dark green text on primary bg */
-  
-  --muted: 226 30% 15%;
-  --muted-foreground: 226 20% 70%;
-  
-  --accent: 142 71% 45%;         /* Lime Green accent */
+  --card: 224 40% 10%;
+  --card-foreground: 0 0% 100%;
+  --card-border: 224 30% 16%;
+
+  /* Teal-green matching the logo's left gradient: ~#3DB87A */
+  --primary: 152 52% 47%;
+  --primary-foreground: 0 0% 100%;
+
+  --muted: 224 30% 15%;
+  --muted-foreground: 224 20% 68%;
+
+  --accent: 152 52% 47%;
   --accent-foreground: 0 0% 100%;
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 226 30% 20%;
-  --input: 226 30% 20%;
-  --ring: 142 71% 45%;
+  --border: 224 30% 20%;
+  --input: 224 30% 20%;
+  --ring: 152 52% 47%;
 }
 
 @layer base {
@@ -74,13 +75,25 @@
 
 @layer utilities {
   .text-glow {
-    text-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+    text-shadow: 0 0 24px rgba(61, 184, 122, 0.45);
   }
-  
+
   .glass-panel {
-    background: rgba(10, 14, 26, 0.7);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(10, 13, 26, 0.75);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* MainStreet brand gradient — matches logo */
+  .brand-gradient {
+    background: linear-gradient(135deg, #3DB87A 0%, #2563EB 100%);
+  }
+
+  .brand-gradient-text {
+    background: linear-gradient(135deg, #3DB87A 0%, #56CBF9 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 }
