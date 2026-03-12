@@ -659,6 +659,17 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
                       <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-3 text-center">
                         — or upload documents now —
                       </p>
+
+                      {/* Employee Census Template Download */}
+                      <a
+                        href="/employee-census.xlsx"
+                        download="Employee_Census_Template.xlsx"
+                        className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-[#3DB87A] border border-[#3DB87A]/30 bg-[#3DB87A]/5 hover:bg-[#3DB87A]/10 rounded-xl px-4 py-3 mb-3 transition-all"
+                      >
+                        <FileText className="w-4 h-4" />
+                        Download Employee Census Template
+                      </a>
+
                       <DocumentUploader />
                     </div>
 

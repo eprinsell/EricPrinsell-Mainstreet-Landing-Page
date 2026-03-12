@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Search, ShieldCheck, FileCheck, ArrowRight, ChevronRight } from "lucide-react";
+import { Search, ShieldCheck, FileCheck, ArrowRight, ChevronRight, Linkedin } from "lucide-react";
 import { LeadFormModal } from "@/components/LeadFormModal";
 import mainstreetLogo from "/mainstreet-logo.jpeg";
 
@@ -221,16 +221,57 @@ export default function Landing() {
           <div>
             <h4 className="text-white font-semibold mb-4">Legal</h4>
             <ul className="space-y-3 text-sm">
-              <li><a href="#" className="hover:text-primary transition-colors">Terms of Service</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
+              <li>
+                <a
+                  href="https://www.mainstreet.com/legal/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-primary transition-colors"
+                >
+                  Terms
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.mainstreet.com/legal/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-primary transition-colors"
+                >
+                  Privacy Policy
+                </a>
+              </li>
             </ul>
           </div>
         </div>
         <div className="max-w-7xl mx-auto pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
           <p>© {new Date().getFullYear()} MainStreet. All rights reserved.</p>
-          <div className="flex gap-6">
-            <a href="#" className="hover:text-white transition-colors">Twitter</a>
-            <a href="#" className="hover:text-white transition-colors">LinkedIn</a>
+          <div className="flex items-center gap-5">
+            <a
+              href="https://www.mainstreet.com/legal/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+            >
+              Terms
+            </a>
+            <a
+              href="https://www.mainstreet.com/legal/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+            >
+              Privacy Policy
+            </a>
+            <a
+              href="https://www.linkedin.com/in/ericprinsell"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              className="p-2 rounded-full bg-white/5 hover:bg-[#0A66C2] hover:text-white transition-all duration-200 text-white/60"
+            >
+              <Linkedin className="w-4 h-4" />
+            </a>
           </div>
         </div>
       </footer>
