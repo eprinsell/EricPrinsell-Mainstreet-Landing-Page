@@ -20,15 +20,6 @@ export default function Landing() {
           />
 
           <nav className="hidden md:flex items-center gap-8">
-            <a href="#solutions" className="text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">Solutions</a>
-            <a href="#how-it-works" className="text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">How it Works</a>
-            <a href="#resources" className="text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">Resources</a>
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="text-sm font-semibold bg-foreground text-background px-5 py-2.5 rounded-full hover:opacity-80 transition-colors shadow-sm"
-            >
-              Log In
-            </button>
             <button
               onClick={() => setIsModalOpen(true)}
               className="text-sm font-bold brand-gradient text-white px-6 py-2.5 rounded-full hover:opacity-90 transition-all shadow-[0_0_15px_rgba(61,184,122,0.35)] hover:shadow-[0_0_25px_rgba(61,184,122,0.55)] hover:-translate-y-0.5"
@@ -58,9 +49,10 @@ export default function Landing() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight text-foreground mb-8 leading-[1.05]"
+            className="font-extrabold tracking-tight text-foreground mb-8 leading-[1.05] whitespace-nowrap"
+            style={{ fontSize: "clamp(2rem, 5vw, 5.5rem)" }}
           >
-            Secure The R&D Tax Credits <br className="hidden md:block" />
+            Secure The R&D Tax Credits <br />
             <span className="brand-gradient-text text-glow">You're Owed</span>
           </motion.h1>
 
@@ -70,7 +62,7 @@ export default function Landing() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-lg md:text-xl text-foreground/65 max-w-3xl mx-auto mb-10 leading-relaxed font-medium"
           >
-            MainStreet helps businesses of all sizes identify and monetize the federal R&D Tax Credit.
+            MainStreet helps businesses identify and claim the federal R&D Tax Credits they've already earned.
           </motion.p>
 
           <motion.div
@@ -157,10 +149,7 @@ export default function Landing() {
           style={{ background: "radial-gradient(ellipse, rgba(61,184,122,0.06) 0%, rgba(37,99,235,0.04) 60%, transparent 100%)" }}
         />
         <div className="max-w-4xl mx-auto text-center relative z-10">
-          <h2 className="text-4xl md:text-6xl font-extrabold text-white tracking-tight mb-8">Ready to claim your cash?</h2>
-          <p className="text-xl text-white/70 mb-12 max-w-2xl mx-auto leading-relaxed">
-            Takes 2 minutes to set up. We only get paid when we find you money. Zero risk, massive upside.
-          </p>
+          <h2 className="text-4xl md:text-6xl font-extrabold text-white tracking-tight mb-12">Ready to claim your cash?</h2>
           <button
             onClick={() => setIsModalOpen(true)}
             className="text-lg font-bold brand-gradient text-white px-12 py-5 rounded-2xl hover:opacity-90 transition-all duration-300 shadow-[0_0_30px_rgba(61,184,122,0.2)] hover:shadow-[0_0_50px_rgba(61,184,122,0.4)] hover:-translate-y-1 inline-flex items-center gap-3 group"
@@ -173,56 +162,6 @@ export default function Landing() {
 
       {/* Footer — explicitly dark */}
       <footer className="bg-[#0A0D1A] text-white/50 py-16 px-4 border-t border-white/10">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-10 mb-16">
-          <div className="col-span-2 md:col-span-1">
-            <img src={mainstreetLogo} alt="MainStreet" className="h-8 w-auto rounded mb-6" />
-            <p className="text-sm leading-relaxed max-w-xs">
-              Automatically uncovering tax credits and incentives for startups and growing businesses.
-            </p>
-          </div>
-          <div>
-            <h4 className="text-white font-semibold mb-4">Product</h4>
-            <ul className="space-y-3 text-sm">
-              <li><a href="#" className="hover:text-primary transition-colors">R&D Tax Credits</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Pricing</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Security</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="text-white font-semibold mb-4">Company</h4>
-            <ul className="space-y-3 text-sm">
-              <li><a href="#" className="hover:text-primary transition-colors">About Us</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Careers</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Blog</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Contact</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="text-white font-semibold mb-4">Legal</h4>
-            <ul className="space-y-3 text-sm">
-              <li>
-                <a
-                  href="https://www.mainstreet.com/legal/terms"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-primary transition-colors"
-                >
-                  Terms
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.mainstreet.com/legal/privacy"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-primary transition-colors"
-                >
-                  Privacy Policy
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
         <div className="max-w-7xl mx-auto pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
           <p>© {new Date().getFullYear()} MainStreet. All rights reserved.</p>
           <div className="flex items-center gap-5">
