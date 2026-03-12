@@ -16,6 +16,25 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Artifacts
+
+### `artifacts/landing-page` — MainStreet Landing Page
+- React + Vite landing page styled to match mainstreet.com (deep navy `#0A0E1A`, lime green `#22c55e`, Inter font)
+- Hero section with animated headline + CTA button ("See How Much You Could Save →")
+- Multi-step R&D Tax Credit Eligibility Survey modal (5 steps + success screen), mirroring the questions from https://form.typeform.com/to/t8R911NO
+- On submission: saves lead to PostgreSQL `leads` table + sends email to eric.prinsell@bench.co via Gmail integration
+
+### `artifacts/api-server` — Express API Server
+- `POST /api/leads` — validates and stores lead form submissions, sends Gmail notification
+
+### Gmail Integration
+- Connected via Replit Gmail connector
+- Sends lead notification emails to `eric.prinsell@bench.co`
+- Gmail client in `artifacts/api-server/src/lib/gmail.ts`
+
+### Database Schema (`lib/db/src/schema/leads.ts`)
+- `leads` table: id, company_name, email, phone, industry, industry_other, developing_new_product, has_us_technical_workers, technical_uncertainty, is_profitable_or_early_stage, created_at
+
 ## Structure
 
 ```text
