@@ -12,12 +12,12 @@ export default function Landing() {
 
       {/* Navigation */}
       <header className="fixed top-0 w-full z-50 glass-panel">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-28 flex items-center justify-between">
           {/* Logo image */}
           <img
             src={mainstreetLogo}
             alt="MainStreet"
-            className="h-10 w-auto rounded-md object-cover"
+            className="h-20 w-auto rounded-md object-cover"
           />
 
           <nav className="hidden md:flex items-center gap-8">
