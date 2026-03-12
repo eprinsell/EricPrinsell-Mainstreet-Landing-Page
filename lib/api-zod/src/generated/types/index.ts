@@ -6,4 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./leadResponse";
+export * from "./leadSubmission";
+export * from "./leadSubmissionAnnualRevenue";
+export * from "./leadSubmissionEmployeeCount";

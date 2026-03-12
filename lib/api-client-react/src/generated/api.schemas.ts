@@ -8,3 +8,50 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type LeadSubmissionEmployeeCount =
+  (typeof LeadSubmissionEmployeeCount)[keyof typeof LeadSubmissionEmployeeCount];
+
+export const LeadSubmissionEmployeeCount = {
+  "1-10": "1-10",
+  "11-50": "11-50",
+  "51-200": "51-200",
+  "201-1000": "201-1000",
+  "1000+": "1000+",
+} as const;
+
+export type LeadSubmissionAnnualRevenue =
+  (typeof LeadSubmissionAnnualRevenue)[keyof typeof LeadSubmissionAnnualRevenue];
+
+export const LeadSubmissionAnnualRevenue = {
+  Under_$1M: "Under $1M",
+  "$1M-$5M": "$1M-$5M",
+  "$5M-$25M": "$5M-$25M",
+  "$25M-$100M": "$25M-$100M",
+  "$100M+": "$100M+",
+} as const;
+
+export interface LeadSubmission {
+  /** @minLength 1 */
+  firstName: string;
+  /** @minLength 1 */
+  lastName: string;
+  email: string;
+  /** @minLength 1 */
+  company: string;
+  jobTitle?: string;
+  phone?: string;
+  employeeCount?: LeadSubmissionEmployeeCount;
+  annualRevenue?: LeadSubmissionAnnualRevenue;
+  biggestChallenge?: string;
+  howDidYouHear?: string;
+}
+
+export interface LeadResponse {
+  id: number;
+  message: string;
+}
+
+export interface ErrorResponse {
+  error: string;
+}

@@ -1,0 +1,7 @@
+packages:
+  "framer-motion": "Smooth animations for modal, page transitions, and multi-step form"
+  "react-hook-form": "Form state management for the multi-step lead capture"
+  "@hookform/resolvers": "Zod validation resolver for React Hook Form"
+  "zod": "Strict schema validation matching the OpenAPI spec"
+  "clsx": "Utility for conditionally joining classNames"
+  "tailwind-merge": "Utility to merge Tailwind classes without style conflicts"
