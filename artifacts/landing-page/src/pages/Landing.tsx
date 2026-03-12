@@ -56,15 +56,6 @@ export default function Landing() {
             <span className="brand-gradient-text text-glow">You're Owed</span>
           </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-lg md:text-xl text-foreground/65 max-w-3xl mx-auto mb-10 leading-relaxed font-medium"
-          >
-            MainStreet helps businesses identify and claim the federal R&D Tax Credits they've already earned.
-          </motion.p>
-
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -78,9 +69,6 @@ export default function Landing() {
               See How Much You Could Save
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </button>
-            <p className="mt-5 text-sm text-foreground/45 font-medium">
-              Join 3,000+ companies already saving with MainStreet
-            </p>
           </motion.div>
         </div>
 
@@ -89,24 +77,6 @@ export default function Landing() {
           <svg className="relative block w-full h-[60px] md:h-[120px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
             <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" fill="#ffffff"></path>
           </svg>
-        </div>
-      </section>
-
-      {/* Social Proof */}
-      <section className="bg-white pt-10 pb-20 px-4 relative z-20">
-        <div className="max-w-7xl mx-auto text-center">
-          <p className="text-xs font-bold tracking-widest text-gray-400 uppercase mb-8">Trusted by innovative companies backed by</p>
-          <div className="flex flex-wrap justify-center items-center gap-12 md:gap-24 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-[#F26522] rounded flex items-center justify-center text-white font-bold text-xl">Y</div>
-              <span className="text-2xl font-bold tracking-tight text-gray-900">Combinator</span>
-            </div>
-            <span className="text-3xl font-serif font-bold tracking-tighter text-gray-900">Forbes</span>
-            <span className="text-3xl font-bold tracking-tighter text-gray-900">
-              <span style={{ color: "#3DB87A" }}>Tech</span>Crunch
-            </span>
-            <span className="text-2xl font-black italic tracking-tight text-gray-900">WIRED</span>
-          </div>
         </div>
       </section>
 
@@ -162,8 +132,7 @@ export default function Landing() {
 
       {/* Footer — explicitly dark */}
       <footer className="bg-[#0A0D1A] text-white/50 py-16 px-4 border-t border-white/10">
-        <div className="max-w-7xl mx-auto pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
-          <p>© {new Date().getFullYear()} MainStreet. All rights reserved.</p>
+        <div className="max-w-7xl mx-auto pt-8 border-t border-white/5 flex flex-col md:flex-row justify-end items-center gap-4 text-sm">
           <div className="flex items-center gap-5">
             <a
               href="https://www.mainstreet.com/legal/terms"
