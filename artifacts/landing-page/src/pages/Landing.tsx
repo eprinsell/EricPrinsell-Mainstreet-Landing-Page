@@ -55,35 +55,23 @@ export default function Landing() {
         />
 
         <div className="relative z-10 max-w-5xl mx-auto flex flex-col items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 mb-8"
-          >
-            <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse"></span>
-            <span className="text-xs font-semibold text-white/90 uppercase tracking-wider">New: AI-Powered Credit Discovery</span>
-          </motion.div>
-
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            transition={{ duration: 0.5 }}
             className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight text-white mb-8 leading-[1.05]"
           >
-            Unlock Your Business's <br className="hidden md:block" />
-            <span className="brand-gradient-text text-glow">Maximum Tax Savings</span>
+            Capture The R&D Tax Credits <br className="hidden md:block" />
+            <span className="brand-gradient-text text-glow">You're Owed</span>
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
             className="text-lg md:text-xl text-white/70 max-w-3xl mx-auto mb-10 leading-relaxed font-medium"
           >
-            MainStreet helps growing businesses automatically find and apply for R&D tax credits,
-            hiring credits, and government incentives —{" "}
-            <span className="text-white font-semibold">saving an average of $50,000 per year.</span>
+            MainStreet helps businesses of all sizes identify and monetize the federal R&D Tax Credit.
           </motion.p>
 
           <motion.div
