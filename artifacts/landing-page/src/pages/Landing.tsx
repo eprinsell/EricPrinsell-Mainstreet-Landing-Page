@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Search, ShieldCheck, FileCheck, ArrowRight, ChevronRight, Linkedin } from "lucide-react";
 import { LeadFormModal } from "@/components/LeadFormModal";
-import mainstreetLogo from "/mainstreet-logo.jpeg";
+import mainstreetLogo from "/m-logo.png";
 
 export default function Landing() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -16,7 +16,8 @@ export default function Landing() {
           <img
             src={mainstreetLogo}
             alt="MainStreet"
-            className="h-20 w-auto rounded-md object-cover"
+            className="h-16 w-auto"
+            style={{ mixBlendMode: "multiply" }}
           />
 
           <nav className="hidden md:flex items-center gap-8">
