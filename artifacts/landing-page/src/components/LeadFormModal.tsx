@@ -629,16 +629,12 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
                     </motion.div>
 
                     <h3 className="text-2xl font-extrabold text-gray-900 mb-3 tracking-tight leading-tight">
-                      🎉 Success! You're one step closer to claiming these lucrative Tax Credits for the work you and your team have already done!
+                      🎉 Success! You're in. Now let's claim your money.
                     </h3>
 
-                    <p className="text-gray-500 text-sm leading-relaxed max-w-sm mb-1">
-                      A copy of your answers has been sent to your email.
-                    </p>
-
-                    <div className="w-full bg-gradient-to-br from-[#3DB87A]/5 to-[#2563EB]/5 rounded-2xl border border-[#3DB87A]/20 px-5 py-4 mb-6 text-left mt-4">
+                    <div className="w-full bg-gradient-to-br from-[#3DB87A]/5 to-[#2563EB]/5 rounded-2xl border border-[#3DB87A]/20 px-5 py-4 mb-6 text-left mt-2">
                       <p className="text-sm text-gray-700 font-medium leading-relaxed">
-                        <span className="font-bold text-gray-900">Schedule a brief 15-20 minute Discovery Call</span> to finalize your eligible Qualified R&D Expenditures + Upload a few key documents = Get your final Tax Credits Estimate for review.
+                        Quick 15-20 minute call &rarr; upload a few documents = <span className="font-bold text-gray-900">Get Your Final Tax Credit Estimate.</span> Book your Discovery Call below. &darr;
                       </p>
                     </div>
 
