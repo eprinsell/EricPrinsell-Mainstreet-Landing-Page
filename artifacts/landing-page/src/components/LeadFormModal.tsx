@@ -332,6 +332,7 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
             </div>
             <button
               onClick={onClose}
+              aria-label="Close"
               className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             >
               <X className="w-4 h-4" />
