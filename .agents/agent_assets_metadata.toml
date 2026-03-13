@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "ON8WvH79DeIU7M60ykgFO"
+uri = "file://AGENT_DOCS.md"
+type = "text"
+title = "Agent Documentation — MainStreet R&D Landing Page"
