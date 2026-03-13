@@ -340,7 +340,7 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
 
           {/* Body */}
           <div className="overflow-y-auto flex-1">
-            <form onSubmit={handleSubmit(onSubmit)}>
+            <form id="lead-form" onSubmit={handleSubmit(onSubmit)}>
               <AnimatePresence mode="wait" custom={direction}>
 
                 {/* Step 0: Intro */}
@@ -680,53 +680,54 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
                 )}
 
               </AnimatePresence>
-
-              {/* Footer nav */}
-              {step > 0 && step < 5 && (
-                <div className="px-8 py-5 border-t border-gray-100 flex items-center justify-between bg-gray-50/50 shrink-0">
-                  <button
-                    type="button"
-                    onClick={
-                      step === 1
-                        ? () => { setDirection(-1); setStep(0); }
-                        : goPrev
-                    }
-                    className="flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-800 transition-colors px-3 py-2"
-                  >
-                    <ArrowLeft className="w-4 h-4" /> Back
-                  </button>
-
-                  {step < 4 ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (step === 1) goNext(["companyName", "email"]);
-                        else goNext();
-                      }}
-                      className="flex items-center gap-2 bg-gray-900 text-white text-sm font-bold px-7 py-3 rounded-xl hover:bg-gray-800 transition-colors"
-                    >
-                      Next <ArrowRight className="w-4 h-4" />
-                    </button>
-                  ) : (
-                    <button
-                      type="submit"
-                      disabled={isPending}
-                      className="flex items-center gap-2 text-white text-sm font-bold px-8 py-3 rounded-xl transition-all shadow-lg disabled:opacity-70 disabled:cursor-not-allowed hover:opacity-90"
-                      style={{ background: "linear-gradient(135deg, #3DB87A, #2563EB)" }}
-                    >
-                      {isPending ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" /> Submitting...
-                        </>
-                      ) : (
-                        <>Submit &amp; See My Estimate</>
-                      )}
-                    </button>
-                  )}
-                </div>
-              )}
             </form>
           </div>
+
+          {/* Footer nav — outside <form> so no accidental submission */}
+          {step > 0 && step < 5 && (
+            <div className="px-8 py-5 border-t border-gray-100 flex items-center justify-between bg-gray-50/50 shrink-0">
+              <button
+                type="button"
+                onClick={
+                  step === 1
+                    ? () => { setDirection(-1); setStep(0); }
+                    : goPrev
+                }
+                className="flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-800 transition-colors px-3 py-2"
+              >
+                <ArrowLeft className="w-4 h-4" /> Back
+              </button>
+
+              {step < 4 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (step === 1) goNext(["companyName", "email"]);
+                    else goNext();
+                  }}
+                  className="flex items-center gap-2 bg-gray-900 text-white text-sm font-bold px-7 py-3 rounded-xl hover:bg-gray-800 transition-colors"
+                >
+                  Next <ArrowRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => handleSubmit(onSubmit)()}
+                  className="flex items-center gap-2 text-white text-sm font-bold px-8 py-3 rounded-xl transition-all shadow-lg disabled:opacity-70 disabled:cursor-not-allowed hover:opacity-90"
+                  style={{ background: "linear-gradient(135deg, #3DB87A, #2563EB)" }}
+                >
+                  {isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Submitting...
+                    </>
+                  ) : (
+                    <>Submit &amp; See My Estimate</>
+                  )}
+                </button>
+              )}
+            </div>
+          )}
         </motion.div>
       </div>
     </AnimatePresence>
