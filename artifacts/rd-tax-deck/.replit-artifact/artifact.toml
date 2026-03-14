@@ -1,0 +1,31 @@
+kind = "slides"
+previewPath = "/rd-tax-deck/"
+title = "R&D Tax Credit Deck"
+version = "1.0.0"
+id = "artifacts/rd-tax-deck"
+router = "path"
+
+[[integratedSkills]]
+name = "slides"
+version = "1.0.0"
+
+[[services]]
+localPort = 24807
+name = "web"
+paths = ["/rd-tax-deck/"]
+
+[services.development]
+run = "pnpm --filter @workspace/rd-tax-deck run dev"
+
+[services.env]
+PORT = "24807"
+BASE_PATH = "/rd-tax-deck/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/rd-tax-deck", "run", "build"]
+publicDir = "artifacts/rd-tax-deck/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
