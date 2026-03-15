@@ -6,3 +6,9 @@ id = "ON8WvH79DeIU7M60ykgFO"
 uri = "file://AGENT_DOCS.md"
 type = "text"
 title = "Agent Documentation — MainStreet R&D Landing Page"
+
+[[outputs]]
+id = "4SqwyEhDMZnGNMnjQ8Nat"
+uri = "file://MainStreet_RD_Tax_Credit_Deck.pptx"
+type = "slides"
+title = "MainStreet R&D Tax Credit Deck (14 slides)"
