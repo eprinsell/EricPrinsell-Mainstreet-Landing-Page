@@ -8,7 +8,7 @@ const BRAND_GRADIENT = "linear-gradient(90deg, #4f6ef7 0%, #3DB87A 100%)";
 const BRAND_GRADIENT_DIAG = "linear-gradient(135deg, #4f6ef7 0%, #3DB87A 100%)";
 
 export default function Landing() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const openModal = () => setIsModalOpen(true);
@@ -353,7 +353,7 @@ export default function Landing() {
         </div>
       </footer>
 
-      <LeadFormModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <LeadFormModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} startStep={1} />
     </div>
   );
 }

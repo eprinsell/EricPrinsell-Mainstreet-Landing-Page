@@ -46,6 +46,7 @@ type FormData = z.infer<typeof formSchema>;
 interface LeadFormModalProps {
   isOpen: boolean;
   onClose: () => void;
+  startStep?: number;
 }
 
 // ─── Question step config ──────────────────────────────────────────────────
@@ -142,9 +143,9 @@ function ChoiceBtn({
 }
 
 // ─── Main component ────────────────────────────────────────────────────────
-export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
+export function LeadFormModal({ isOpen, onClose, startStep = 0 }: LeadFormModalProps) {
   // 0 = intro, 1..N = questions, N+1 = contact, N+2 = success
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(startStep);
   const [direction, setDirection] = useState(1);
   const { mutateAsync: submitLead, isPending } = useSubmitLead();
 
@@ -165,11 +166,11 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
 
   useEffect(() => {
     if (isOpen) {
-      setStep(0);
+      setStep(startStep);
       setDirection(1);
       resetForm();
     }
-  }, [isOpen, resetForm]);
+  }, [isOpen, resetForm, startStep]);
 
   // Prevent body scroll when open
   useEffect(() => {
