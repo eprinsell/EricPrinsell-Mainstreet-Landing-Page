@@ -89,9 +89,14 @@ const QUESTIONS = [
 ];
 
 const TOTAL_Q = QUESTIONS.length;
-// steps: 1..TOTAL_Q = questions, TOTAL_Q+1 = contact, TOTAL_Q+2 = success
+// steps: 1..TOTAL_Q = questions, TOTAL_Q+1 = contact, TOTAL_Q+2 = success, TOTAL_Q+3 = disqualified
 const CONTACT_STEP = TOTAL_Q + 1;
 const SUCCESS_STEP = TOTAL_Q + 2;
+const DISQUALIFIED_STEP = TOTAL_Q + 3;
+
+const countNos = (data: FormData) =>
+  (["developingNewProduct", "hasUsTechnicalWorkers", "technicalUncertainty"] as const)
+    .filter((k) => data[k] === "No").length;
 
 const slideVariants = {
   enter: (dir: number) => ({ opacity: 0, x: dir > 0 ? 50 : -50 }),
@@ -181,7 +186,7 @@ export default function QualifyPage() {
         },
       });
       setDirection(1);
-      setStep(SUCCESS_STEP);
+      setStep(countNos(data) >= 2 ? DISQUALIFIED_STEP : SUCCESS_STEP);
     } catch {
       console.error("Submission failed");
     }
@@ -206,7 +211,7 @@ export default function QualifyPage() {
             style={{ filter: "brightness(0) invert(1)", opacity: 0.9 }}
           />
         </a>
-        {step < SUCCESS_STEP && (
+        {step < SUCCESS_STEP && step !== DISQUALIFIED_STEP && (
           <span className="text-sm font-medium text-white/50">
             {isQuestionStep ? `${step} of ${TOTAL_Q}` : "Final step"}
           </span>
@@ -214,7 +219,7 @@ export default function QualifyPage() {
       </header>
 
       {/* Progress bar */}
-      {step < SUCCESS_STEP && (
+      {step < SUCCESS_STEP && step !== DISQUALIFIED_STEP && (
         <div className="h-[3px] bg-white/10 shrink-0 mx-0">
           <motion.div
             className="h-full"
@@ -230,7 +235,7 @@ export default function QualifyPage() {
         <div className="w-full max-w-md">
 
           {/* Top label */}
-          {step < SUCCESS_STEP && (
+          {step < SUCCESS_STEP && step !== DISQUALIFIED_STEP && (
             <motion.div
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -405,6 +410,60 @@ export default function QualifyPage() {
                         <>See My Credit Estimate <ArrowRight className="w-5 h-5" /></>
                       )}
                     </button>
+                  </motion.div>
+                )}
+
+                {/* ── DISQUALIFIED ──────────────────────────────────── */}
+                {step === DISQUALIFIED_STEP && (
+                  <motion.div
+                    key="disqualified"
+                    custom={direction}
+                    variants={slideVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.22 }}
+                    className="px-6 pt-10 pb-10 flex flex-col items-center text-center"
+                  >
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ type: "spring", damping: 14, stiffness: 200, delay: 0.1 }}
+                      className="w-16 h-16 rounded-full flex items-center justify-center mb-5 bg-amber-100"
+                    >
+                      <svg className="w-8 h-8 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                      </svg>
+                    </motion.div>
+
+                    <h3 className="text-xl font-extrabold text-gray-900 tracking-tight mb-4 leading-snug max-w-xs">
+                      Not Eligible at This Time
+                    </h3>
+                    <p className="text-sm text-gray-600 leading-relaxed mb-6 max-w-xs">
+                      At this time, your company does not satisfy the IRS 4-part requirements to claim an R&D Tax Credit. Please let us know if anything changes in the future.
+                    </p>
+                    <div className="w-full rounded-2xl border border-gray-100 bg-gray-50 p-4 mb-6 text-left">
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">The IRS 4-Part Test requires:</p>
+                      <ul className="space-y-1.5 text-sm text-gray-700">
+                        <li className="flex items-start gap-2"><span className="text-amber-400 mt-0.5">•</span> Permitted purpose (new/improved product or process)</li>
+                        <li className="flex items-start gap-2"><span className="text-amber-400 mt-0.5">•</span> Technological in nature (engineering, science, etc.)</li>
+                        <li className="flex items-start gap-2"><span className="text-amber-400 mt-0.5">•</span> Elimination of technical uncertainty</li>
+                        <li className="flex items-start gap-2"><span className="text-amber-400 mt-0.5">•</span> Process of experimentation</li>
+                      </ul>
+                    </div>
+
+                    <a
+                      href="/"
+                      className="w-full py-3 rounded-2xl border-2 border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors text-center mb-3"
+                    >
+                      Back to Home
+                    </a>
+                    <p className="text-xs text-gray-400">
+                      Questions?{" "}
+                      <a href="mailto:eric.prinsell@bench.co" className="text-[#3DB87A] font-medium hover:underline">
+                        eric.prinsell@bench.co
+                      </a>
+                    </p>
                   </motion.div>
                 )}
 

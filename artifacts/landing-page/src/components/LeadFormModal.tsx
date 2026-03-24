@@ -186,6 +186,11 @@ export function LeadFormModal({ isOpen, onClose, startStep = 0 }: LeadFormModalP
 
   const contactStepIndex = QUESTIONS.length + 1;
   const successStepIndex = QUESTIONS.length + 2;
+  const disqualifiedStepIndex = QUESTIONS.length + 3;
+
+  const countNos = (data: FormData) =>
+    (["developingNewProduct", "hasUsTechnicalWorkers", "technicalUncertainty"] as const)
+      .filter((k) => data[k] === "No").length;
 
   const goNext = async (validateFields?: (keyof FormData)[]) => {
     if (validateFields) {
@@ -217,17 +222,19 @@ export function LeadFormModal({ isOpen, onClose, startStep = 0 }: LeadFormModalP
         },
       });
       setDirection(1);
-      setStep(successStepIndex);
+      setStep(countNos(data) >= 2 ? disqualifiedStepIndex : successStepIndex);
     } catch {
       console.error("Submission failed");
     }
   };
 
-  // Progress: 0 on intro, 100 on success, otherwise based on current question
+  // Progress: 0 on intro, 100 on success/disqualified, otherwise based on current question
   const progressPct =
     step === 0 ? 0
     : step >= successStepIndex ? 100
     : Math.round(((step) / TOTAL_STEPS) * 100);
+
+  const isTerminalStep = step === successStepIndex || step === disqualifiedStepIndex;
 
   const isQuestionStep = step >= 1 && step <= QUESTIONS.length;
   const currentQ = isQuestionStep ? QUESTIONS[step - 1] : null;
@@ -270,7 +277,7 @@ export function LeadFormModal({ isOpen, onClose, startStep = 0 }: LeadFormModalP
         </div>
 
         {/* Progress bar */}
-        {step > 0 && step < successStepIndex && (
+        {step > 0 && !isTerminalStep && (
           <div className="h-[3px] bg-gray-100 shrink-0">
             <motion.div
               className="h-full rounded-full"
@@ -282,7 +289,7 @@ export function LeadFormModal({ isOpen, onClose, startStep = 0 }: LeadFormModalP
         )}
 
         {/* Step counter */}
-        {step > 0 && step < successStepIndex && (
+        {step > 0 && !isTerminalStep && (
           <div className="px-5 pt-3 shrink-0">
             <span className="text-xs font-semibold text-gray-400 tracking-wide">
               {step <= QUESTIONS.length ? `${step} of ${QUESTIONS.length}` : "Final step"} · R&D Tax Credit Qualifier
@@ -497,6 +504,60 @@ export function LeadFormModal({ isOpen, onClose, startStep = 0 }: LeadFormModalP
               )}
 
               {/* ── SUCCESS ───────────────────────────────────────────── */}
+              {step === disqualifiedStepIndex && (
+                <motion.div
+                  key="disqualified"
+                  custom={direction}
+                  variants={slide}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.2 }}
+                  className="px-5 pt-6 pb-10 flex flex-col items-center text-center"
+                >
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", damping: 14, stiffness: 200, delay: 0.1 }}
+                    className="w-16 h-16 rounded-full flex items-center justify-center mb-5 bg-amber-100"
+                  >
+                    <svg className="w-8 h-8 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                  </motion.div>
+
+                  <h3 className="text-xl font-extrabold text-gray-900 tracking-tight mb-4 leading-snug max-w-xs">
+                    Not Eligible at This Time
+                  </h3>
+                  <p className="text-sm text-gray-600 leading-relaxed mb-6 max-w-xs">
+                    At this time, your company does not satisfy the IRS 4-part requirements to claim an R&D Tax Credit. Please let us know if anything changes in the future.
+                  </p>
+                  <div className="w-full rounded-2xl border border-gray-100 bg-gray-50 p-4 mb-6 text-left">
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">The IRS 4-Part Test requires:</p>
+                    <ul className="space-y-1.5 text-sm text-gray-700">
+                      <li className="flex items-start gap-2"><span className="text-amber-400 mt-0.5">•</span> Permitted purpose (new/improved product or process)</li>
+                      <li className="flex items-start gap-2"><span className="text-amber-400 mt-0.5">•</span> Technological in nature (engineering, science, etc.)</li>
+                      <li className="flex items-start gap-2"><span className="text-amber-400 mt-0.5">•</span> Elimination of technical uncertainty</li>
+                      <li className="flex items-start gap-2"><span className="text-amber-400 mt-0.5">•</span> Process of experimentation</li>
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="w-full py-3 rounded-2xl border-2 border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors mb-3"
+                  >
+                    Close
+                  </button>
+                  <p className="text-xs text-gray-400">
+                    Questions?{" "}
+                    <a href="mailto:eric.prinsell@bench.co" className="text-[#3DB87A] font-medium hover:underline">
+                      eric.prinsell@bench.co
+                    </a>
+                  </p>
+                </motion.div>
+              )}
+
               {step === successStepIndex && (
                 <motion.div
                   key="success"
