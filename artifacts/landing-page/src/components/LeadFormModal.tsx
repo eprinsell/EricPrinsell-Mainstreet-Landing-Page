@@ -529,20 +529,24 @@ export function LeadFormModal({ isOpen, onClose, startStep = 0 }: LeadFormModalP
                     href={CALENDAR_LINK}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full text-white font-bold py-4 rounded-2xl text-base flex items-center justify-center gap-2 transition-all hover:opacity-90 shadow-lg mb-4"
-                    style={{ background: "linear-gradient(135deg, #3DB87A, #1B4332)" }}
+                    className="w-full text-white font-bold py-4 rounded-2xl text-base flex items-center justify-center gap-2 transition-all hover:opacity-90 shadow-lg mb-3"
+                    style={{ background: "linear-gradient(90deg, #4f6ef7, #3DB87A)" }}
                   >
                     <Calendar className="w-5 h-5" />
                     Book a Free Discovery Call
                   </a>
 
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="w-full py-3 rounded-2xl border-2 border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+                  <a
+                    href="https://app.mainstreet.com/signup"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-4 rounded-2xl border-2 text-base font-bold flex items-center justify-center gap-2 transition-all hover:bg-gray-50 mb-2"
+                    style={{ borderColor: "#3DB87A", color: "#1B4332" }}
                   >
-                    Close
-                  </button>
+                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Start the Process Yourself
+                  </a>
+                  <p className="text-xs text-gray-400 mb-2">Create a free account &amp; complete the process online</p>
 
                   <div className="mt-6 pt-5 border-t border-gray-100 w-full text-center">
                     <p className="text-xs text-gray-400">
