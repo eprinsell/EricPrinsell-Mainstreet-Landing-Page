@@ -6,6 +6,7 @@ import NotFound from "@/pages/not-found";
 import Landing from "@/pages/Landing";
 import OldLanding from "@/pages/OldLanding";
 import InfoPage from "@/pages/InfoPage";
+import QualifyPage from "@/pages/QualifyPage";
 
 const queryClient = new QueryClient();
 
@@ -13,6 +14,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Landing} />
+      <Route path="/qualify" component={QualifyPage} />
       <Route path="/old-preview" component={OldLanding} />
       <Route path="/overview" component={InfoPage} />
       <Route component={NotFound} />
