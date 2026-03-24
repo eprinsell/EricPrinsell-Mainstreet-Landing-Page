@@ -1,42 +1,44 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import {
-  X,
-  CheckCircle,
-  Loader2,
-  ArrowRight,
-  ArrowLeft,
-  Calendar,
-  Upload,
-  FileText,
-  Check,
-} from "lucide-react";
+import { X, ArrowRight, ArrowLeft, CheckCircle2, Loader2, Calendar } from "lucide-react";
 import { useSubmitLead } from "@workspace/api-client-react";
+import mainstreetLogo from "/m-logo.png";
+
+const CALENDAR_LINK = "https://calendar.app.google/Xa6UQKg7G6wQR2Wr9";
 
 const INDUSTRIES = [
-  "Software/Technology",
+  "Software / Technology",
   "Manufacturing",
-  "Life Sciences/Biotechnology",
-  "Engineering/Construction",
+  "Life Sciences / Biotech",
+  "Engineering / Construction",
   "Food & Beverage",
-  "Energy/Renewables",
-  "Aerospace/Defense",
+  "Energy / Renewables",
+  "Aerospace / Defense",
   "Other",
 ] as const;
 
+const PAYROLL_RANGES = [
+  "Under $250K",
+  "$250K – $1M",
+  "$1M – $5M",
+  "$5M – $20M",
+  "$20M+",
+] as const;
+
 const formSchema = z.object({
-  companyName: z.string().min(1, "Company name is required"),
-  email: z.string().email("Please enter a valid email address"),
+  companyName: z.string().min(1, "Required"),
+  email: z.string().email("Enter a valid email"),
   phone: z.string().optional(),
   industry: z.enum(INDUSTRIES).optional(),
   industryOther: z.string().optional(),
-  developingNewProduct: z.enum(["Yes", "No", "Unsure"]).optional(),
-  hasUsTechnicalWorkers: z.enum(["Yes", "No", "Maybe"]).optional(),
-  technicalUncertainty: z.enum(["Yes", "No", "Maybe"]).optional(),
-  isProfitableOrEarlyStage: z.enum(["Yes", "No", "Not Sure"]).optional(),
+  developingNewProduct: z.enum(["Yes", "No", "Not Sure"]).optional(),
+  hasUsTechnicalWorkers: z.enum(["Yes", "No", "Not Sure"]).optional(),
+  technicalUncertainty: z.enum(["Yes", "No", "Not Sure"]).optional(),
+  payrollRange: z.enum(PAYROLL_RANGES).optional(),
+  isProfitableOrEarlyStage: z.enum(["Profitable", "Early-Stage (<5 yrs, <$5M)", "Not Sure"]).optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -46,16 +48,69 @@ interface LeadFormModalProps {
   onClose: () => void;
 }
 
-const TOTAL_STEPS = 4;
-const CALENDAR_LINK = "https://calendar.app.google/Xa6UQKg7G6wQR2Wr9";
+// ─── Question step config ──────────────────────────────────────────────────
+const QUESTIONS = [
+  {
+    id: "industry",
+    headline: "What industry are you in?",
+    sub: "Select the option that best describes your business.",
+    type: "choice-grid",
+    field: "industry" as keyof FormData,
+    options: INDUSTRIES as unknown as string[],
+  },
+  {
+    id: "developingNewProduct",
+    headline: "Are you developing new or improved products, software, or processes?",
+    sub: "This includes internal tools, features, formulas, or technical processes.",
+    type: "choice-3",
+    field: "developingNewProduct" as keyof FormData,
+    options: ["Yes", "No", "Not Sure"],
+  },
+  {
+    id: "hasUsTechnicalWorkers",
+    headline: "Do you have U.S.-based engineers, developers, or technical staff?",
+    sub: "This includes W-2 employees or 1099 contractors doing hands-on technical work.",
+    type: "choice-3",
+    field: "hasUsTechnicalWorkers" as keyof FormData,
+    options: ["Yes", "No", "Not Sure"],
+  },
+  {
+    id: "technicalUncertainty",
+    headline: "Have you had to experiment or iterate to solve technical challenges?",
+    sub: "\"Can we build this?\", \"Will it work at scale?\", \"What approach is right?\"",
+    type: "choice-3",
+    field: "technicalUncertainty" as keyof FormData,
+    options: ["Yes", "No", "Not Sure"],
+  },
+  {
+    id: "payrollRange",
+    headline: "What was your approximate total annual payroll last year?",
+    sub: "This helps us estimate your potential credit range.",
+    type: "choice-grid",
+    field: "payrollRange" as keyof FormData,
+    options: PAYROLL_RANGES as unknown as string[],
+  },
+  {
+    id: "isProfitableOrEarlyStage",
+    headline: "What best describes your business stage?",
+    sub: "Both profitable businesses and early-stage startups may qualify.",
+    type: "choice-3",
+    field: "isProfitableOrEarlyStage" as keyof FormData,
+    options: ["Profitable", "Early-Stage (<5 yrs, <$5M)", "Not Sure"],
+  },
+];
 
-const stepVariants = {
-  enter: (dir: number) => ({ opacity: 0, x: dir > 0 ? 40 : -40 }),
+const TOTAL_STEPS = QUESTIONS.length + 1; // questions + contact step
+
+// ─── Animation variants ────────────────────────────────────────────────────
+const slide = {
+  enter: (dir: number) => ({ opacity: 0, x: dir > 0 ? 60 : -60 }),
   center: { opacity: 1, x: 0 },
-  exit: (dir: number) => ({ opacity: 0, x: dir > 0 ? -40 : 40 }),
+  exit: (dir: number) => ({ opacity: 0, x: dir > 0 ? -60 : 60 }),
 };
 
-function ChoiceButton({
+// ─── Choice button (Google-ad style) ──────────────────────────────────────
+function ChoiceBtn({
   label,
   selected,
   onClick,
@@ -68,147 +123,28 @@ function ChoiceButton({
     <button
       type="button"
       onClick={onClick}
-      className={`w-full text-left px-5 py-3.5 rounded-xl border-2 font-medium text-sm transition-all duration-150 ${
+      className={`w-full text-left px-5 py-4 rounded-2xl border-2 font-semibold text-[15px] transition-all duration-150 flex items-center gap-3 ${
         selected
-          ? "border-[#3DB87A] bg-[#3DB87A]/10 text-[#2a8f5a]"
-          : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50"
+          ? "border-[#3DB87A] bg-[#3DB87A]/8 text-[#1B4332]"
+          : "border-gray-200 bg-white text-gray-700 hover:border-[#3DB87A]/50 hover:bg-[#3DB87A]/5"
       }`}
     >
+      <span
+        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
+          selected ? "border-[#3DB87A] bg-[#3DB87A]" : "border-gray-300"
+        }`}
+      >
+        {selected && <span className="w-2 h-2 rounded-full bg-white" />}
+      </span>
       {label}
     </button>
   );
 }
 
-interface UploadedFile {
-  name: string;
-  size: number;
-  objectPath?: string;
-  status: "uploading" | "done" | "error";
-}
-
-function DocumentUploader() {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [files, setFiles] = useState<UploadedFile[]>([]);
-  const [isUploading, setIsUploading] = useState(false);
-
-  const handleFiles = async (selected: FileList | null) => {
-    if (!selected || selected.length === 0) return;
-
-    const newFiles: UploadedFile[] = Array.from(selected).map((f) => ({
-      name: f.name,
-      size: f.size,
-      status: "uploading" as const,
-    }));
-
-    setFiles((prev) => [...prev, ...newFiles]);
-    setIsUploading(true);
-
-    const results = await Promise.allSettled(
-      Array.from(selected).map(async (file, idx) => {
-        const globalIdx = files.length + idx;
-        try {
-          // Step 1: request presigned URL
-          const res = await fetch("/api/storage/uploads/request-url", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              name: file.name,
-              size: file.size,
-              contentType: file.type || "application/octet-stream",
-            }),
-          });
-          if (!res.ok) throw new Error("Failed to get upload URL");
-          const { uploadURL, objectPath } = await res.json();
-
-          // Step 2: upload directly to GCS
-          const putRes = await fetch(uploadURL, {
-            method: "PUT",
-            headers: { "Content-Type": file.type || "application/octet-stream" },
-            body: file,
-          });
-          if (!putRes.ok) throw new Error("Upload failed");
-
-          setFiles((prev) =>
-            prev.map((f, i) =>
-              i === globalIdx ? { ...f, status: "done", objectPath } : f
-            )
-          );
-        } catch {
-          setFiles((prev) =>
-            prev.map((f, i) =>
-              i === globalIdx ? { ...f, status: "error" } : f
-            )
-          );
-        }
-      })
-    );
-
-    setIsUploading(false);
-  };
-
-  const formatSize = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
-
-  return (
-    <div className="w-full">
-      <input
-        ref={fileInputRef}
-        type="file"
-        multiple
-        accept=".pdf,.csv,.xlsx,.xls,.doc,.docx,.txt"
-        className="hidden"
-        onChange={(e) => handleFiles(e.target.files)}
-      />
-
-      {/* Drop zone / button */}
-      <button
-        type="button"
-        onClick={() => fileInputRef.current?.click()}
-        disabled={isUploading}
-        className="w-full border-2 border-dashed border-[#3DB87A]/40 rounded-xl px-6 py-5 flex flex-col items-center gap-2 hover:border-[#3DB87A]/70 hover:bg-[#3DB87A]/5 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-      >
-        <Upload className="w-7 h-7 text-[#3DB87A]" />
-        <span className="text-sm font-semibold text-gray-700">
-          {isUploading ? "Uploading…" : "Click to upload documents"}
-        </span>
-        <span className="text-xs text-gray-400">
-          Tax returns · Payroll reports · Employee roster · PDF, Excel, CSV, Word
-        </span>
-      </button>
-
-      {/* Uploaded file list */}
-      {files.length > 0 && (
-        <ul className="mt-3 space-y-2">
-          {files.map((f, i) => (
-            <li
-              key={i}
-              className="flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-lg border border-gray-100"
-            >
-              <FileText className="w-4 h-4 text-gray-400 shrink-0" />
-              <span className="text-xs text-gray-700 font-medium flex-1 truncate">{f.name}</span>
-              <span className="text-xs text-gray-400 shrink-0">{formatSize(f.size)}</span>
-              {f.status === "uploading" && (
-                <Loader2 className="w-4 h-4 text-[#3DB87A] animate-spin shrink-0" />
-              )}
-              {f.status === "done" && (
-                <Check className="w-4 h-4 text-[#3DB87A] shrink-0" />
-              )}
-              {f.status === "error" && (
-                <span className="text-xs text-red-500 shrink-0">Failed</span>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
+// ─── Main component ────────────────────────────────────────────────────────
 export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
-  const [step, setStep] = useState(0); // 0 = intro, 1-4 = form steps, 5 = success
+  // 0 = intro, 1..N = questions, N+1 = contact, N+2 = success
+  const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
   const { mutateAsync: submitLead, isPending } = useSubmitLead();
 
@@ -235,7 +171,20 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
     }
   }, [isOpen, resetForm]);
 
+  // Prevent body scroll when open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => { document.body.style.overflow = ""; };
+  }, [isOpen]);
+
   if (!isOpen) return null;
+
+  const contactStepIndex = QUESTIONS.length + 1;
+  const successStepIndex = QUESTIONS.length + 2;
 
   const goNext = async (validateFields?: (keyof FormData)[]) => {
     if (validateFields) {
@@ -267,470 +216,381 @@ export function LeadFormModal({ isOpen, onClose }: LeadFormModalProps) {
         },
       });
       setDirection(1);
-      setStep(5);
-    } catch (err) {
-      console.error("Submission failed", err);
+      setStep(successStepIndex);
+    } catch {
+      console.error("Submission failed");
     }
   };
 
-  const inputClasses =
-    "w-full bg-white border border-gray-300 text-gray-900 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#3DB87A]/40 focus:border-[#3DB87A] transition-all duration-200 placeholder:text-gray-400";
-  const labelClasses = "block text-sm font-semibold text-gray-700 mb-2";
-  const errorClasses = "text-xs text-red-500 mt-1";
-
+  // Progress: 0 on intro, 100 on success, otherwise based on current question
   const progressPct =
-    step === 0 ? 0 : step === 5 ? 100 : (step / TOTAL_STEPS) * 100;
+    step === 0 ? 0
+    : step >= successStepIndex ? 100
+    : Math.round(((step) / TOTAL_STEPS) * 100);
+
+  const isQuestionStep = step >= 1 && step <= QUESTIONS.length;
+  const currentQ = isQuestionStep ? QUESTIONS[step - 1] : null;
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center px-4 py-6 sm:px-6">
-        {/* Backdrop */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="absolute inset-0 bg-[#0A0D1A]/75 backdrop-blur-sm"
-        />
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
+      {/* Backdrop */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+      />
 
-        {/* Modal */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 24 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 24 }}
-          transition={{ type: "spring", damping: 28, stiffness: 320 }}
-          className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl shadow-black/30 overflow-hidden flex flex-col max-h-[92vh]"
-        >
-          {/* Progress bar */}
-          {step > 0 && step < 5 && (
-            <div className="h-1 bg-gray-100">
-              <motion.div
-                className="h-full"
-                style={{ background: "linear-gradient(90deg, #3DB87A, #2563EB)" }}
-                animate={{ width: `${progressPct}%` }}
-                transition={{ duration: 0.35 }}
-              />
-            </div>
-          )}
+      {/* Form window — Google-ad card style */}
+      <motion.div
+        initial={{ opacity: 0, y: 60, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 60, scale: 0.97 }}
+        transition={{ type: "spring", damping: 30, stiffness: 340 }}
+        className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col"
+        style={{ maxHeight: "96vh" }}
+      >
+        {/* Brand header bar */}
+        <div className="flex items-center justify-between px-5 pt-4 pb-3 shrink-0">
+          <img
+            src={mainstreetLogo}
+            alt="MainStreet"
+            className="h-8 w-auto"
+            style={{ mixBlendMode: "multiply" }}
+          />
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
-          {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
-            <div className="flex items-center gap-3">
-              <div
-                className="w-6 h-6 rounded flex items-center justify-center"
-                style={{ background: "linear-gradient(135deg, #3DB87A, #2563EB)" }}
-              >
-                <div className="w-2 h-2 bg-white rounded-sm" />
-              </div>
-              <span className="text-sm font-bold text-gray-900">
-                {step === 0
-                  ? "R&D Tax Credit Eligibility"
-                  : step === 5
-                  ? "All done!"
-                  : `Step ${step} of ${TOTAL_STEPS}`}
-              </span>
-            </div>
-            <button
-              onClick={onClose}
-              aria-label="Close"
-              className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
+        {/* Progress bar */}
+        {step > 0 && step < successStepIndex && (
+          <div className="h-[3px] bg-gray-100 shrink-0">
+            <motion.div
+              className="h-full rounded-full"
+              style={{ background: "linear-gradient(90deg, #3DB87A, #1B4332)" }}
+              animate={{ width: `${progressPct}%` }}
+              transition={{ duration: 0.3 }}
+            />
           </div>
+        )}
 
-          {/* Body */}
-          <div className="overflow-y-auto flex-1">
-            <form id="lead-form" onSubmit={handleSubmit(onSubmit)}>
-              <AnimatePresence mode="wait" custom={direction}>
+        {/* Step counter */}
+        {step > 0 && step < successStepIndex && (
+          <div className="px-5 pt-3 shrink-0">
+            <span className="text-xs font-semibold text-gray-400 tracking-wide">
+              {step <= QUESTIONS.length ? `${step} of ${QUESTIONS.length}` : "Final step"} · R&D Tax Credit Qualifier
+            </span>
+          </div>
+        )}
 
-                {/* Step 0: Intro */}
-                {step === 0 && (
-                  <motion.div
-                    key="intro"
-                    custom={direction}
-                    variants={stepVariants}
-                    initial="enter"
-                    animate="center"
-                    exit="exit"
-                    transition={{ duration: 0.22 }}
-                    className="px-8 py-10 flex flex-col items-center text-center"
-                  >
-                    <div
-                      className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6"
-                      style={{ background: "linear-gradient(135deg, #3DB87A22, #2563EB22)" }}
-                    >
-                      <span className="text-3xl">💡</span>
+        {/* Body — scrollable */}
+        <div className="flex-1 overflow-y-auto">
+          <form id="lead-form" onSubmit={handleSubmit(onSubmit)}>
+            <AnimatePresence mode="wait" custom={direction}>
+
+              {/* ── INTRO ─────────────────────────────────────────────── */}
+              {step === 0 && (
+                <motion.div
+                  key="intro"
+                  custom={direction}
+                  variants={slide}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.2 }}
+                  className="px-5 pt-4 pb-8 flex flex-col items-center text-center"
+                >
+                  {/* Hero badge */}
+                  <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5"
+                    style={{ background: "linear-gradient(135deg, #3DB87A22, #1B433222)" }}>
+                    <span className="text-3xl">💡</span>
+                  </div>
+
+                  <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight mb-3">
+                    Find Out If You Qualify for R&D Tax Credits
+                  </h2>
+                  <p className="text-gray-500 text-sm leading-relaxed mb-2 max-w-xs">
+                    Answer 6 quick questions — takes under 2 minutes. We'll give you a free preliminary estimate of your potential credit.
+                  </p>
+
+                  {/* Social proof pill */}
+                  <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-full px-4 py-2 mb-7 mt-3">
+                    <div className="flex -space-x-1.5">
+                      {["#4CAF50", "#2196F3", "#FF9800"].map((c, i) => (
+                        <div key={i} className="w-5 h-5 rounded-full border-2 border-white" style={{ background: c }} />
+                      ))}
                     </div>
-                    <h2 className="text-2xl font-extrabold text-gray-900 mb-4 tracking-tight">
-                      R&D Tax Credit Eligibility Survey
-                    </h2>
-                    <p className="text-gray-500 text-sm leading-relaxed mb-8 max-w-sm">
-                      Determine your potential eligibility for the Research and Development (R&D) Tax Credit.
-                      This is a preliminary survey — we'll set up a call to confirm your final qualification
-                      and estimate your credit amount.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => goNext()}
-                      className="w-full text-white font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 text-base shadow-lg hover:opacity-90"
-                      style={{ background: "linear-gradient(135deg, #3DB87A, #2563EB)" }}
-                    >
-                      Get Started Here! <ArrowRight className="w-5 h-5" />
-                    </button>
-                    <p className="mt-4 text-xs text-gray-400">Takes about 2 minutes · No commitment required</p>
-                  </motion.div>
-                )}
+                    <span className="text-xs font-medium text-gray-600">Trusted by 500+ companies</span>
+                  </div>
 
-                {/* Step 1: Contact Info */}
-                {step === 1 && (
-                  <motion.div
-                    key="step1"
-                    custom={direction}
-                    variants={stepVariants}
-                    initial="enter"
-                    animate="center"
-                    exit="exit"
-                    transition={{ duration: 0.22 }}
-                    className="px-8 py-8 space-y-5"
+                  <button
+                    type="button"
+                    onClick={() => goNext()}
+                    className="w-full text-white font-bold py-4 rounded-2xl text-base flex items-center justify-center gap-2 transition-all hover:opacity-90 shadow-lg hover:shadow-xl"
+                    style={{ background: "linear-gradient(135deg, #3DB87A, #1B4332)" }}
                   >
-                    <div className="mb-2">
-                      <h3 className="text-xl font-extrabold text-gray-900 tracking-tight mb-1">Your contact info</h3>
-                      <p className="text-sm text-gray-500">We'll send your free preliminary credit estimate here.</p>
+                    Get Started <ArrowRight className="w-5 h-5" />
+                  </button>
+
+                  <p className="mt-4 text-xs text-gray-400">
+                    No commitment · No credit card · 100% free
+                  </p>
+
+                  {/* Credibility row */}
+                  <div className="mt-6 pt-5 border-t border-gray-100 w-full grid grid-cols-3 gap-3 text-center">
+                    {[
+                      { stat: "$22B", label: "annual program" },
+                      { stat: "15–20%", label: "success fee only" },
+                      { stat: "$1M", label: "audit protection" },
+                    ].map((item) => (
+                      <div key={item.stat}>
+                        <div className="text-base font-extrabold text-[#1B4332]">{item.stat}</div>
+                        <div className="text-[11px] text-gray-400 leading-tight">{item.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+
+              {/* ── QUESTION STEPS ────────────────────────────────────── */}
+              {isQuestionStep && currentQ && (
+                <motion.div
+                  key={`q-${step}`}
+                  custom={direction}
+                  variants={slide}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.2 }}
+                  className="px-5 pt-4 pb-8"
+                >
+                  <h3 className="text-xl font-extrabold text-gray-900 tracking-tight mb-1.5 leading-snug">
+                    {currentQ.headline}
+                  </h3>
+                  <p className="text-sm text-gray-500 mb-5 leading-relaxed">{currentQ.sub}</p>
+
+                  <Controller
+                    name={currentQ.field}
+                    control={control}
+                    render={({ field }) => (
+                      <div className={`flex flex-col gap-2.5 ${currentQ.type === "choice-3" ? "" : ""}`}>
+                        {currentQ.options.map((opt) => (
+                          <ChoiceBtn
+                            key={opt}
+                            label={opt}
+                            selected={field.value === opt}
+                            onClick={() => {
+                              field.onChange(opt);
+                              // Auto-advance after a short delay
+                              setTimeout(() => {
+                                setDirection(1);
+                                setStep((s) => s + 1);
+                              }, 320);
+                            }}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  />
+
+                  {/* "Other industry" extra field */}
+                  {currentQ.field === "industry" && watchedIndustry === "Other" && (
+                    <div className="mt-4">
+                      <input
+                        {...register("industryOther")}
+                        className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#3DB87A]/40 focus:border-[#3DB87A]"
+                        placeholder="Describe your industry"
+                      />
+                    </div>
+                  )}
+                </motion.div>
+              )}
+
+              {/* ── CONTACT STEP ──────────────────────────────────────── */}
+              {step === contactStepIndex && (
+                <motion.div
+                  key="contact"
+                  custom={direction}
+                  variants={slide}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.2 }}
+                  className="px-5 pt-4 pb-8"
+                >
+                  <h3 className="text-xl font-extrabold text-gray-900 tracking-tight mb-1.5">
+                    Almost there — where do we send your estimate?
+                  </h3>
+                  <p className="text-sm text-gray-500 mb-6">
+                    We'll send your free preliminary R&D credit estimate within 24 hours.
+                  </p>
+
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1.5">Company Name *</label>
+                      <input
+                        {...register("companyName")}
+                        className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#3DB87A]/40 focus:border-[#3DB87A] transition-all"
+                        placeholder="Acme Corp"
+                      />
+                      {errors.companyName && (
+                        <p className="text-xs text-red-500 mt-1">{errors.companyName.message}</p>
+                      )}
                     </div>
 
                     <div>
-                      <label className={labelClasses}>Company Name *</label>
-                      <input {...register("companyName")} className={inputClasses} placeholder="Acme Corp" />
-                      {errors.companyName && <p className={errorClasses}>{errors.companyName.message}</p>}
-                    </div>
-
-                    <div>
-                      <label className={labelClasses}>Best Email Address *</label>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1.5">Work Email *</label>
                       <input
                         {...register("email")}
                         type="email"
-                        className={inputClasses}
+                        className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#3DB87A]/40 focus:border-[#3DB87A] transition-all"
                         placeholder="you@company.com"
                       />
-                      {errors.email && <p className={errorClasses}>{errors.email.message}</p>}
+                      {errors.email && (
+                        <p className="text-xs text-red-500 mt-1">{errors.email.message}</p>
+                      )}
                     </div>
 
                     <div>
-                      <label className={labelClasses}>Phone # for a Complimentary Discovery Call</label>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                        Phone <span className="font-normal text-gray-400">(optional — for discovery call)</span>
+                      </label>
                       <input
                         {...register("phone")}
                         type="tel"
-                        className={inputClasses}
+                        className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#3DB87A]/40 focus:border-[#3DB87A] transition-all"
                         placeholder="(555) 123-4567"
                       />
                     </div>
-                  </motion.div>
-                )}
+                  </div>
 
-                {/* Step 2: Industry */}
-                {step === 2 && (
-                  <motion.div
-                    key="step2"
-                    custom={direction}
-                    variants={stepVariants}
-                    initial="enter"
-                    animate="center"
-                    exit="exit"
-                    transition={{ duration: 0.22 }}
-                    className="px-8 py-8 space-y-4"
-                  >
-                    <div className="mb-2">
-                      <h3 className="text-xl font-extrabold text-gray-900 tracking-tight mb-1">
-                        What is your company's primary industry?
-                      </h3>
-                      <p className="text-sm text-gray-500">Select the option that best describes your business.</p>
-                    </div>
-
-                    <Controller
-                      name="industry"
-                      control={control}
-                      render={({ field }) => (
-                        <div className="grid grid-cols-1 gap-2.5">
-                          {INDUSTRIES.map((ind) => (
-                            <ChoiceButton
-                              key={ind}
-                              label={ind}
-                              selected={field.value === ind}
-                              onClick={() => field.onChange(ind)}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    />
-
-                    {watchedIndustry === "Other" && (
-                      <div className="pt-2">
-                        <label className={labelClasses}>Please specify your industry:</label>
-                        <input
-                          {...register("industryOther")}
-                          className={inputClasses}
-                          placeholder="e.g., Legal Tech, EdTech..."
-                        />
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-
-                {/* Step 3: R&D Questions */}
-                {step === 3 && (
-                  <motion.div
-                    key="step3"
-                    custom={direction}
-                    variants={stepVariants}
-                    initial="enter"
-                    animate="center"
-                    exit="exit"
-                    transition={{ duration: 0.22 }}
-                    className="px-8 py-8 space-y-7"
-                  >
-                    <div className="mb-2">
-                      <h3 className="text-xl font-extrabold text-gray-900 tracking-tight mb-1">R&D Activity Check</h3>
-                      <p className="text-sm text-gray-500">Help us understand your development activities.</p>
-                    </div>
-
-                    <div>
-                      <p className="text-sm font-semibold text-gray-800 mb-3 leading-snug">
-                        Do you, or have you recently, engaged in activities intended to develop a new or improved product,
-                        process, technique, invention, or formula?
-                      </p>
-                      <Controller
-                        name="developingNewProduct"
-                        control={control}
-                        render={({ field }) => (
-                          <div className="flex gap-2.5">
-                            {(["Yes", "No", "Unsure"] as const).map((opt) => (
-                              <ChoiceButton
-                                key={opt}
-                                label={opt}
-                                selected={field.value === opt}
-                                onClick={() => field.onChange(opt)}
-                              />
-                            ))}
-                          </div>
-                        )}
-                      />
-                    </div>
-
-                    <div>
-                      <p className="text-sm font-semibold text-gray-800 mb-3 leading-snug">
-                        Do you have U.S.-based employees (W-2) or contractors (1099) performing hands-on technical work
-                        — such as engineering, coding, formulation, or testing?
-                      </p>
-                      <Controller
-                        name="hasUsTechnicalWorkers"
-                        control={control}
-                        render={({ field }) => (
-                          <div className="flex gap-2.5">
-                            {(["Yes", "No", "Maybe"] as const).map((opt) => (
-                              <ChoiceButton
-                                key={opt}
-                                label={opt}
-                                selected={field.value === opt}
-                                onClick={() => field.onChange(opt)}
-                              />
-                            ))}
-                          </div>
-                        )}
-                      />
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Step 4: Final R&D Questions */}
-                {step === 4 && (
-                  <motion.div
-                    key="step4"
-                    custom={direction}
-                    variants={stepVariants}
-                    initial="enter"
-                    animate="center"
-                    exit="exit"
-                    transition={{ duration: 0.22 }}
-                    className="px-8 py-8 space-y-7"
-                  >
-                    <div className="mb-2">
-                      <h3 className="text-xl font-extrabold text-gray-900 tracking-tight mb-1">Almost there!</h3>
-                      <p className="text-sm text-gray-500">Two final questions to complete your eligibility profile.</p>
-                    </div>
-
-                    <div>
-                      <p className="text-sm font-semibold text-gray-800 mb-3 leading-snug">
-                        Has your team encountered technical uncertainty during this work — meaning you had to experiment,
-                        test, or iterate to figure out if or how something would work?
-                      </p>
-                      <Controller
-                        name="technicalUncertainty"
-                        control={control}
-                        render={({ field }) => (
-                          <div className="flex gap-2.5">
-                            {(["Yes", "No", "Maybe"] as const).map((opt) => (
-                              <ChoiceButton
-                                key={opt}
-                                label={opt}
-                                selected={field.value === opt}
-                                onClick={() => field.onChange(opt)}
-                              />
-                            ))}
-                          </div>
-                        )}
-                      />
-                    </div>
-
-                    <div>
-                      <p className="text-sm font-semibold text-gray-800 mb-3 leading-snug">
-                        Is your business currently profitable, or are you within your first 5 years with under $5M in
-                        annual revenue?
-                      </p>
-                      <Controller
-                        name="isProfitableOrEarlyStage"
-                        control={control}
-                        render={({ field }) => (
-                          <div className="flex gap-2.5">
-                            {(["Yes", "No", "Not Sure"] as const).map((opt) => (
-                              <ChoiceButton
-                                key={opt}
-                                label={opt}
-                                selected={field.value === opt}
-                                onClick={() => field.onChange(opt)}
-                              />
-                            ))}
-                          </div>
-                        )}
-                      />
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Step 5: Success */}
-                {step === 5 && (
-                  <motion.div
-                    key="success"
-                    custom={direction}
-                    variants={stepVariants}
-                    initial="enter"
-                    animate="center"
-                    exit="exit"
-                    transition={{ duration: 0.22 }}
-                    className="px-8 py-10 flex flex-col items-center text-center"
-                  >
-                    <motion.div
-                      initial={{ scale: 0.7, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      transition={{ delay: 0.1, type: "spring", damping: 20 }}
-                      className="w-20 h-20 rounded-full flex items-center justify-center mb-5"
-                      style={{ background: "linear-gradient(135deg, #3DB87A22, #2563EB22)" }}
-                    >
-                      <CheckCircle className="w-11 h-11" style={{ color: "#3DB87A" }} />
-                    </motion.div>
-
-                    <h3 className="text-2xl font-extrabold text-gray-900 mb-3 tracking-tight leading-tight">
-                      🎉 Success! You're in. Now let's claim your money.
-                    </h3>
-
-                    <div className="w-full bg-gradient-to-br from-[#3DB87A]/5 to-[#2563EB]/5 rounded-2xl border border-[#3DB87A]/20 px-5 py-4 mb-6 text-left mt-2">
-                      <p className="text-sm text-gray-700 font-medium leading-relaxed">
-                        Quick 15-20 minute call &rarr; upload a few documents = <span className="font-bold text-gray-900">Get Your Final Tax Credit Estimate.</span> Book your Discovery Call below. &darr;
-                      </p>
-                    </div>
-
-                    {/* CTA 1: Schedule Discovery Call */}
-                    <a
-                      href={CALENDAR_LINK}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-2.5 text-white font-bold py-4 rounded-2xl mb-3 hover:opacity-90 transition-all shadow-lg text-sm"
-                      style={{ background: "linear-gradient(135deg, #3DB87A, #2563EB)" }}
-                    >
-                      <Calendar className="w-5 h-5" />
-                      Schedule My 15-Min Discovery Call
+                  {/* Privacy note */}
+                  <p className="mt-4 text-[11px] text-gray-400 leading-relaxed">
+                    By submitting, you agree to our{" "}
+                    <a href="https://www.mainstreet.com/legal/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-gray-600">
+                      Privacy Policy
                     </a>
+                    . We never sell your data.
+                  </p>
 
-                    {/* CTA 2: Document Upload */}
-                    <div className="w-full mb-4">
-                      <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-3 text-center">
-                        — or upload documents now —
-                      </p>
-
-                      {/* Employee Census Template Download */}
-                      <a
-                        href="/employee-census.xlsx"
-                        download="Employee_Census_Template.xlsx"
-                        className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-[#3DB87A] border border-[#3DB87A]/30 bg-[#3DB87A]/5 hover:bg-[#3DB87A]/10 rounded-xl px-4 py-3 mb-3 transition-all"
-                      >
-                        <FileText className="w-4 h-4" />
-                        Download Employee Census Template
-                      </a>
-
-                      <DocumentUploader />
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      className="text-sm text-gray-400 hover:text-gray-600 transition-colors underline underline-offset-2 mt-2"
-                    >
-                      Close and explore the site
-                    </button>
-                  </motion.div>
-                )}
-
-              </AnimatePresence>
-            </form>
-          </div>
-
-          {/* Footer nav — outside <form> so no accidental submission */}
-          {step > 0 && step < 5 && (
-            <div className="px-8 py-5 border-t border-gray-100 flex items-center justify-between bg-gray-50/50 shrink-0">
-              <button
-                type="button"
-                onClick={
-                  step === 1
-                    ? () => { setDirection(-1); setStep(0); }
-                    : goPrev
-                }
-                className="flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-800 transition-colors px-3 py-2"
-              >
-                <ArrowLeft className="w-4 h-4" /> Back
-              </button>
-
-              {step < 4 ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (step === 1) goNext(["companyName", "email"]);
-                    else goNext();
-                  }}
-                  className="flex items-center gap-2 bg-gray-900 text-white text-sm font-bold px-7 py-3 rounded-xl hover:bg-gray-800 transition-colors"
-                >
-                  Next <ArrowRight className="w-4 h-4" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={isPending}
-                  onClick={() => handleSubmit(onSubmit)()}
-                  className="flex items-center gap-2 text-white text-sm font-bold px-8 py-3 rounded-xl transition-all shadow-lg disabled:opacity-70 disabled:cursor-not-allowed hover:opacity-90"
-                  style={{ background: "linear-gradient(135deg, #3DB87A, #2563EB)" }}
-                >
-                  {isPending ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" /> Submitting...
-                    </>
-                  ) : (
-                    <>Submit &amp; See My Estimate</>
-                  )}
-                </button>
+                  <button
+                    type="submit"
+                    form="lead-form"
+                    disabled={isPending}
+                    className="mt-6 w-full text-white font-bold py-4 rounded-2xl text-base flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-60"
+                    style={{ background: "linear-gradient(135deg, #3DB87A, #1B4332)" }}
+                  >
+                    {isPending ? (
+                      <><Loader2 className="w-5 h-5 animate-spin" /> Submitting…</>
+                    ) : (
+                      <>See My Credit Estimate <ArrowRight className="w-5 h-5" /></>
+                    )}
+                  </button>
+                </motion.div>
               )}
-            </div>
-          )}
-        </motion.div>
-      </div>
-    </AnimatePresence>
+
+              {/* ── SUCCESS ───────────────────────────────────────────── */}
+              {step === successStepIndex && (
+                <motion.div
+                  key="success"
+                  custom={direction}
+                  variants={slide}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.2 }}
+                  className="px-5 pt-6 pb-10 flex flex-col items-center text-center"
+                >
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", damping: 14, stiffness: 200, delay: 0.1 }}
+                    className="w-16 h-16 rounded-full flex items-center justify-center mb-5"
+                    style={{ background: "linear-gradient(135deg, #3DB87A, #1B4332)" }}
+                  >
+                    <CheckCircle2 className="w-8 h-8 text-white" />
+                  </motion.div>
+
+                  <h3 className="text-2xl font-extrabold text-gray-900 tracking-tight mb-3">
+                    You're in the queue!
+                  </h3>
+                  <p className="text-sm text-gray-500 leading-relaxed mb-8 max-w-xs">
+                    Your responses have been received. We'll review your profile and send a free preliminary estimate within 24 hours.
+                  </p>
+
+                  <a
+                    href={CALENDAR_LINK}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full text-white font-bold py-4 rounded-2xl text-base flex items-center justify-center gap-2 transition-all hover:opacity-90 shadow-lg mb-4"
+                    style={{ background: "linear-gradient(135deg, #3DB87A, #1B4332)" }}
+                  >
+                    <Calendar className="w-5 h-5" />
+                    Book a Free Discovery Call
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="w-full py-3 rounded-2xl border-2 border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+                  >
+                    Close
+                  </button>
+
+                  <div className="mt-6 pt-5 border-t border-gray-100 w-full text-center">
+                    <p className="text-xs text-gray-400">
+                      Questions? Email{" "}
+                      <a href="mailto:eric.prinsell@bench.co" className="text-[#3DB87A] font-medium hover:underline">
+                        eric.prinsell@bench.co
+                      </a>
+                    </p>
+                  </div>
+                </motion.div>
+              )}
+
+            </AnimatePresence>
+          </form>
+        </div>
+
+        {/* Bottom nav — Back + Skip (only on question steps) */}
+        {isQuestionStep && (
+          <div className="flex items-center justify-between px-5 py-4 border-t border-gray-100 shrink-0 bg-white">
+            <button
+              type="button"
+              onClick={goPrev}
+              className="flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-gray-700 transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" /> Back
+            </button>
+            <button
+              type="button"
+              onClick={() => { setDirection(1); setStep((s) => s + 1); }}
+              className="text-sm font-semibold text-[#3DB87A] hover:text-[#1B4332] transition-colors"
+            >
+              Skip
+            </button>
+          </div>
+        )}
+
+        {/* Back button on contact step */}
+        {step === contactStepIndex && (
+          <div className="px-5 py-4 border-t border-gray-100 shrink-0 bg-white">
+            <button
+              type="button"
+              onClick={goPrev}
+              className="flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-gray-700 transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" /> Back
+            </button>
+          </div>
+        )}
+      </motion.div>
+    </div>
   );
 }
