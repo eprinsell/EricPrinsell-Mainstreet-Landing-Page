@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>R&D Tax Credit Year-End Assessment | MainStreet</title>
+<title>MAINSTREET - Research & Development Tax Credit Assessment</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -441,7 +441,7 @@
 <!-- HERO -->
 <div class="hero">
   <div class="hero-eyebrow">MainStreet · Year-End Assessment</div>
-  <h1>Unlock Your <span>R&amp;D Tax Credit</span><br>— Before Year-End Closes</h1>
+  <h1>Unlock Your <span>R&amp;D Tax Credit</span><br>— Before It's Too Late</h1>
   <p class="hero-sub">Answer a few quick questions to assess your eligibility and estimated credit. Takes under 10 minutes. Data goes directly to your advisor team.</p>
   <div class="hero-badges">
     <span class="badge">🔒 Secure &amp; Confidential</span>
@@ -479,9 +479,8 @@
           <div class="error-msg">Required</div>
         </div>
         <div class="field-group">
-          <label class="field-label">EIN / Tax ID <span class="req">*</span></label>
-          <input type="text" name="ein" placeholder="XX-XXXXXXX" required>
-          <div class="error-msg">Required</div>
+          <label class="field-label">EIN / Tax ID</label>
+          <input type="text" name="ein" placeholder="XX-XXXXXXX">
         </div>
       </div>
 
@@ -492,8 +491,9 @@
           <div class="error-msg">Required</div>
         </div>
         <div class="field-group">
-          <label class="field-label">Role / Title</label>
-          <input type="text" name="contact_title" placeholder="e.g. CEO, CFO, Controller">
+          <label class="field-label">Role / Title <span class="req">*</span></label>
+          <input type="text" name="contact_title" placeholder="e.g. CEO, CFO, Controller" required>
+          <div class="error-msg">Required</div>
         </div>
       </div>
 
@@ -504,8 +504,9 @@
           <div class="error-msg">Valid email required</div>
         </div>
         <div class="field-group">
-          <label class="field-label">Phone Number</label>
-          <input type="tel" name="phone" placeholder="(555) 000-0000">
+          <label class="field-label">Phone Number <span class="req">*</span></label>
+          <input type="tel" name="phone" placeholder="(555) 000-0000" required>
+          <div class="error-msg">Required</div>
         </div>
       </div>
 
@@ -539,12 +540,14 @@
 
       <div class="two-col">
         <div class="field-group">
-          <label class="field-label">State of Incorporation</label>
-          <input type="text" name="state_incorporated" placeholder="e.g. Delaware">
+          <label class="field-label">State of Incorporation <span class="req">*</span></label>
+          <input type="text" name="state_incorporated" placeholder="e.g. Delaware" required>
+          <div class="error-msg">Required</div>
         </div>
         <div class="field-group">
-          <label class="field-label">Year Business Founded</label>
-          <input type="number" name="year_founded" placeholder="e.g. 2018" min="1900" max="2025">
+          <label class="field-label">Year Business Founded <span class="req">*</span></label>
+          <input type="number" name="year_founded" placeholder="e.g. 2018" min="1900" max="2025" required>
+          <div class="error-msg">Required</div>
         </div>
       </div>
 
@@ -607,6 +610,7 @@
       <div class="two-col">
         <div class="field-group">
           <label class="field-label">Total W-2 Payroll (Tax Year) <span class="req">*</span></label>
+          <div class="field-hint">If unsure, this can be an estimated amount.</div>
           <input type="number" name="total_payroll" placeholder="e.g. 850000" min="0" required>
           <div class="error-msg">Required</div>
         </div>
@@ -643,13 +647,14 @@
           </select>
         </div>
         <div class="field-group">
-          <label class="field-label">Did the business have a federal income tax liability this year?</label>
-          <select name="tax_liability">
+          <label class="field-label">Did the business have a federal income tax liability this year? <span class="req">*</span></label>
+          <select name="tax_liability" required>
             <option value="">Select…</option>
             <option>Yes</option>
             <option>No (startup / loss year)</option>
             <option>Unsure</option>
           </select>
+          <div class="error-msg">Required</div>
         </div>
       </div>
 
