@@ -379,6 +379,62 @@
   }
 
   /* ── SUCCESS STATE ── */
+  .account-section {
+    background: linear-gradient(135deg, rgba(201,168,76,0.08) 0%, rgba(201,168,76,0.03) 100%);
+    border: 1.5px solid rgba(201,168,76,0.35);
+    border-radius: 16px;
+    padding: 32px 36px;
+    margin: 24px 0 0;
+  }
+  .account-section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 0 0 6px;
+  }
+  .account-section-sub {
+    font-size: 14px;
+    color: var(--slate);
+    margin: 0 0 24px;
+    line-height: 1.5;
+  }
+  .account-section .field-hint {
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .success-cta-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-top: 32px;
+  }
+  .btn-schedule {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 16px 36px;
+    border-radius: 50px;
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-schedule:hover { opacity: 0.88; transform: translateY(-2px); }
+  .btn-self-serve {
+    font-size: 14px;
+    color: var(--slate);
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+  }
   #success-screen {
     display: none;
     background: var(--white);
@@ -890,11 +946,35 @@
     </div>
   </div>
 
+  <!-- ACCOUNT CREATION -->
+  <div class="account-section">
+    <p class="account-section-title">Create Your MainStreet Account</p>
+    <p class="account-section-sub">Set up your free account now to track your credit progress, upload documents, and communicate directly with your advisor team — all in one place.</p>
+    <div class="two-col">
+      <div class="field-group">
+        <label class="field-label">Username (Email) <span class="req">*</span></label>
+        <div class="field-hint">Use the same email you entered above</div>
+        <input type="email" name="account_username" id="account_username" placeholder="you@company.com" required>
+        <div class="error-msg">Valid email required</div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Create Password <span class="req">*</span></label>
+        <input type="password" name="account_password" id="account_password" placeholder="Min. 8 characters" minlength="8" required>
+        <div class="error-msg">Password must be at least 8 characters</div>
+      </div>
+    </div>
+    <div class="field-group" style="margin-top:16px">
+      <label class="field-label">Confirm Password <span class="req">*</span></label>
+      <input type="password" name="account_password_confirm" id="account_password_confirm" placeholder="Re-enter your password" required>
+      <div class="error-msg" id="password-mismatch-msg">Passwords do not match</div>
+    </div>
+  </div>
+
   <!-- SUBMIT -->
   <div class="submit-wrap">
     <h3>Ready to Submit Your Assessment?</h3>
     <p>Your answers will be sent securely to your MainStreet advisor, logged in Salesforce, and shared with your team via Google Sheets.</p>
-    <button type="submit" class="btn-submit" id="submit-btn">Submit Year-End Assessment →</button>
+    <button type="submit" class="btn-submit" id="submit-btn">Submit Assessment &amp; Create Account →</button>
     <div class="submit-note">By submitting you agree to MainStreet's privacy policy. Data syncs to Salesforce + Google Sheets via Zapier.</div>
   </div>
 
@@ -905,6 +985,10 @@
   <div class="success-icon">✓</div>
   <h2>Assessment Received!</h2>
   <p>Your year-end R&amp;D assessment has been submitted. Your MainStreet advisor will review your responses and reach out within 1 business day. Your data has been synced to Salesforce and your shared team sheet.</p>
+  <div class="success-cta-wrap">
+    <a href="https://calendar.app.google/Xa6UQKg7G6wQR2Wr9" target="_blank" class="btn-schedule">📅 Schedule a Free Call with an Expert</a>
+    <a href="https://app.mainstreet.com/signup" target="_blank" class="btn-self-serve">Or access your account directly →</a>
+  </div>
 </div>
 
 </div><!-- /main-wrap -->
@@ -984,6 +1068,18 @@ document.getElementById('assessment-form').addEventListener('submit', async func
     const firstErr = document.querySelector('.error');
     if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
+  }
+
+  // Password match check
+  const pw = document.getElementById('account_password').value;
+  const pwc = document.getElementById('account_password_confirm').value;
+  const mismatchMsg = document.getElementById('password-mismatch-msg');
+  if (pw !== pwc) {
+    mismatchMsg.style.display = 'block';
+    document.getElementById('account_password_confirm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  } else {
+    mismatchMsg.style.display = 'none';
   }
 
   const btn = document.getElementById('submit-btn');
